@@ -18,6 +18,14 @@ let
   # Native-Messaging-Host (ADR-010): liefert das agenix-Keyfile zur Unlock-Zeit.
   kdbxNmh = pkgs.callPackage ../../packages/kdbx-keychain-keyfile-host.nix { };
 
+  # Signierte XPI (AMO unlisted) aus dem GitHub-Release des Extension-Repos
+  # (rolling Tag `release`) statt Vendor-Kopie im nixos-Repo. Hash gepinnt:
+  # neues Release → URL (Dateiname trägt die Version) + Hash hier anfassen.
+  kdbxXpi = pkgs.fetchurl {
+    url = "https://github.com/Jannis789/kdbx-keychain-extension/releases/download/release/kdbx-keychain-0.1.7-firefox.xpi";
+    hash = "sha256-6lsjfOO2J408kvRsq+6ERKh32hYAbx2S5FYkevOKygw=";
+  };
+
   firefox-dev-edition = pkgs.firefox-devedition-bin.override {
     extraPrefs = ''
       pref("xpinstall.signatures.required", false);
@@ -113,10 +121,9 @@ in
 
   # Firefox: KDBX-Keychain per Enterprise-Policy (deklarativ statt
   # about:debugging-Gefrickel). Firefox-Release installiert KEINE unsignden
-  # XPIs per Policy (ERROR_SIGNEDSTATE_REQUIRED) — deshalb signiert
-  # `scripts/sign-firefox.sh` (kdbx-keychain-Workspace) per AMO unlisted.
-  # Sobald die signierte XPI im Repo liegt, aktiviert sich die Policy beim
-  # Rebuild automatisch; vorher ist der Block eval-neutral ausgeblendet.
+  # XPIs per Policy (ERROR_SIGNEDSTATE_REQUIRED) — die signierte XPI kommt
+  # gepinnt aus dem GitHub-Release (kdbxXpi oben), der pathExists-Gate für
+  # die alte Vendor-Kopie im Repo ist damit entfallen.
   # allowed_permissions grantet optional_host_permissions (<all_urls>)
   # deklarativ — kein manuelles Permission-Toggling in about:addons.
   programs.firefox = {
@@ -127,15 +134,13 @@ in
       nativeMessagingHosts = [ kdbxNmh ];
     };
     policies = {
-      ExtensionSettings = lib.optionalAttrs
-        (builtins.pathExists (../../packages + "/kdbx-keychain.xpi"))
-        {
-          "kdbx-keychain@nix-dev.link" = {
-            installation_mode = "force_installed";
-            install_url = "file://${../../packages + "/kdbx-keychain.xpi"}";
-            allowed_permissions = [ "<all_urls>" ];
-          };
+      ExtensionSettings = {
+        "kdbx-keychain@nix-dev.link" = {
+          installation_mode = "force_installed";
+          install_url = "file://${kdbxXpi}";
+          allowed_permissions = [ "<all_urls>" ];
         };
+      };
     };
     profiles."default" = {
       extraConfig = builtins.readFile "${betterfox}/user.js" + ''
