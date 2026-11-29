@@ -114,12 +114,16 @@ stdenv.mkDerivation {
     done
 
     mkdir -p $out/bin
+    # KDBX-Keychain als entpackte Extension laden (gepinnter Key → stabile ID).
+    # Der Pfad muss zur LAUFZEIT expandiert werden ($HOME des Nutzers) — deshalb
+    # in einfachen Anführungszeichen übergeben; überschreibbar per KDBX_HELIUM_EXT.
     makeWrapper $out/lib/helium/helium-wrapper $out/bin/helium \
       --prefix LD_LIBRARY_PATH : "$out/lib/helium:${lib.makeLibraryPath runtimeLibs}" \
       --prefix XDG_DATA_DIRS : "${adwaita-icon-theme}/share" \
       --set CHROME_VERSION_EXTRA "nixos" \
       --add-flags "--ozone-platform=wayland" \
-      --add-flags "--force-device-scale-factor=1.2"
+      --add-flags "--force-device-scale-factor=1.2" \
+      --add-flags '--load-extension=''${KDBX_HELIUM_EXT:-$HOME/workspace/kdbx-keychain-extension/packages/extension/dist/chrome}'
 
     for res in 256; do
       mkdir -p $out/share/icons/hicolor/''${res}x''${res}/apps

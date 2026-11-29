@@ -183,6 +183,11 @@ in
     "${kdbxNmh}/share/native-messaging-hosts/chrome/kdbx_keychain_keyfile.json";
   home.file.".config/chromium/NativeMessagingHosts/kdbx_keychain_keyfile.json".source =
     "${kdbxNmh}/share/native-messaging-hosts/chrome/kdbx_keychain_keyfile.json";
+  # Helium (Chromium-Fork, eigenes Config-Dir ~/.config/net.imput.helium):
+  # ohne Manifest schlägt der Keyfile-Prefill still fehl — Unlock müsste dann
+  # die Keyfile-Datei jedes Mal von Hand wählen.
+  home.file.".config/net.imput.helium/NativeMessagingHosts/kdbx_keychain_keyfile.json".source =
+    "${kdbxNmh}/share/native-messaging-hosts/chrome/kdbx_keychain_keyfile.json";
 
   # ADR-012: Dropbox-App-Credentials als Host-Deploy für die Extension.
   # Firefox liest chrome.storage.managed aus ~/.mozilla/managed-storage/
@@ -223,6 +228,19 @@ in
         printf '%s\n' "$NEW" > "$OUT_FILE"
       fi
       chmod 600 "$OUT_FILE"
+      # Chromium-Familie liest storage-Manifeste aus NativeMessagingHosts
+      # (Firefox aus ~/.mozilla/managed-storage). Gleiche Datei, gleiche
+      # Extension-ID — der gepinnte Key macht sie in Chrome/Helium identisch.
+      # Ohne diesen Seed fällt Chromium auf den Build-Default zurück
+      # (remotePath=/kdbx-keychain/test.kdbx) und lädt die falsche Datei
+      # (empirisch 28.11.2026: Helium → test.kdbx im Cache → InvalidKey).
+      for D in "$HOME/.config/google-chrome/NativeMessagingHosts" \
+               "$HOME/.config/chromium/NativeMessagingHosts" \
+               "$HOME/.config/net.imput.helium/NativeMessagingHosts"; do
+        mkdir -p "$D"
+        cp "$OUT_FILE" "$D/kdbx-keychain@nix-dev.link.json"
+        chmod 600 "$D/kdbx-keychain@nix-dev.link.json"
+      done
     fi
   '';
 
