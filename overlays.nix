@@ -184,7 +184,7 @@ let
     # client-angefragte Encoding — der Patch lässt Tight gewinnen, sobald
     # der Client es anbietet (auch wenn er es z. B. hinter Hextile listet).
     libvncserver = prev.libvncserver.overrideAttrs (old: {
-      patches = (old.patches or [ ]) ++ [ ./packages/libvncserver-prefer-tight.patch ];
+      patches = (old.patches or [ ]) ++ [ ./packages/patches/libvncserver-prefer-tight.patch ];
     });
 
     gnome-remote-desktop = prev.gnome-remote-desktop.overrideAttrs (old: {

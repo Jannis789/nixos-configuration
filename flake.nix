@@ -59,9 +59,9 @@
     }@inputs:
     let
       lib = nixpkgs.lib;
-      # Public-Key-Material aus dem Repo (siehe assets/ssh-keys.nix) — der
+      # Public-Key-Material aus dem Repo (siehe secrets/ssh-keys.nix) — der
       # ehemalige path:-Input ~/.config/nixos-secrets ist Geschichte.
-      secrets = import ./assets/ssh-keys.nix;
+      secrets = import ./secrets/ssh-keys.nix;
 
       overlays = import ./overlays.nix { };
 

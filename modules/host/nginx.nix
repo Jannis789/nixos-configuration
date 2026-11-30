@@ -16,18 +16,11 @@
     virtualHosts."jannis.nix-dev.link" = {
       forceSSL = true;
       useACMEHost = "jannis.nix-dev.link";
-      # Hub-Dashboard deklarativ aus dem Store (assets/hub/index.html)
-      root = "${../../assets/hub}";
+      # Das Hub-Dashboard (früher assets/hub/index.html) lebt jetzt in einem
+      # eigenen Repo und kommt als Flake-Input zurück (AGENTS.md → WIP).
+      # Bis dahin ist "/" bewusst leer; die Dienste hängen an eigenen Pfaden.
       locations."/" = {
-        extraConfig = ''
-          auth_request /authelia-verify;
-          auth_request_set $user $upstream_http_remote_user;
-          auth_request_set $email $upstream_http_remote_email;
-          add_header Cache-Control "no-cache" always;
-          proxy_set_header Remote-User $user;
-          proxy_set_header Remote-Email $email;
-          error_page 401 =302 https://$host/authelia/;
-        '';
+        return = "404";
       };
       locations."/authelia/" = {
         proxyPass = "http://127.0.0.1:9092/authelia/";

@@ -43,7 +43,7 @@
   ...
 }:
 let
-  displayMode = pkgs.callPackage ../../packages/sunshine-display-mode.nix { };
+  displayMode = pkgs.callPackage ../../packages/sunshine-display-mode { };
 
   # Sollzustand des Schreibtischs (nur noch für den Notausgang
   # capture = "kms" relevant — mit dem virtuellen Monitor wird am

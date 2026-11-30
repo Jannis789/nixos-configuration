@@ -6,7 +6,7 @@ Beim Boot entschlüsselt root sie nach `/run/agenix/<name>` (RAM-Disk).
 ## Empfänger: nur dein Key "lannitz"
 
 Alle Secrets sind **ausschließlich** an den Pubkey von `~/.ssh/lannitz` verschlüsselt
-(siehe `agenix-rules.nix`). Das bedeutet:
+(siehe `secrets/rules.nix`). Das bedeutet:
 
 - **`~/.ssh/lannitz` ist der Master-Key** — eine echte Datei auf diesem Rechner,
   von Nix/Git nicht verwaltet. Root liest sie beim Boot (`age.identityPaths`
@@ -18,7 +18,7 @@ Alle Secrets sind **ausschließlich** an den Pubkey von `~/.ssh/lannitz` verschl
 
 ## Neues Secret anlegen
 
-1. **Rule** in `agenix-rules.nix` ergänzen:
+1. **Rule** in `secrets/rules.nix` ergänzen:
    ```nix
    "secrets/<name>.age".publicKeys = [ lannitz ];
    ```
