@@ -63,7 +63,7 @@
       # ehemalige path:-Input ~/.config/nixos-secrets ist Geschichte.
       secrets = import ./secrets/ssh-keys.nix;
 
-      overlays = import ./overlays.nix { };
+      overlays = import ./overlays { };
 
       mkHost =
         {

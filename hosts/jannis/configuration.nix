@@ -2,7 +2,7 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ../../modules/host
+    ../../modules/nixos
   ];
 
   networking.hostName = "jannis";

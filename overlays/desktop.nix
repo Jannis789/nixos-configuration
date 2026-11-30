@@ -1,0 +1,85 @@
+# Desktop-Adapter: GNOME-51, Epiphany-WebExtension, Cockpit-Nerd-Font, OCR-Deutsch.
+{ }:
+let
+  gnome-51 = final: prev: {
+    gnomeExtensions = prev.gnomeExtensions // {
+      window-calls = prev.gnomeExtensions.window-calls.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          sed -i 's/"50"/"50", "51"/' metadata.json
+        '';
+      });
+
+      native-screenshot-ui-ocr-extended =
+        prev.gnomeExtensions.native-screenshot-ui-ocr-extended.overrideAttrs
+          (old: {
+            postPatch = (old.postPatch or "") + ''
+              sed -i 's/"50"/"50", "51"/' metadata.json
+              substituteInPlace extension.js --replace-fail "vertical: true," \
+                "...('orientation' in St.BoxLayout.prototype
+                        ? { orientation: Clutter.Orientation.VERTICAL }
+                        : { vertical: true }),"
+            '';
+          });
+    };
+  };
+
+  # terminal-browser (zenbu-labs) — gepacktes Upstream-Tarball als Derivat
+  # (Original zenbu-labs/terminal-browser hat keinen Flake; kein Fork,
+  # nur Packaging). Quelle: packages/terminal-browser.nix, v0.15.3.
+  epiphany-webext = final: prev: {
+    epiphany = prev.epiphany.overrideAttrs (old: {
+      version = "51.beta";
+      patches = [ ];
+      buildInputs = old.buildInputs ++ [ final.libpwquality ];
+      src = prev.fetchurl {
+        url = "mirror://gnome/sources/epiphany/51/epiphany-51.beta.tar.xz";
+        hash = "sha256-JP1jMfoWjKrcNr9JFKmuXN/8nQC3ackbufza6xEZ+0M=";
+      };
+    });
+  };
+
+  cockpit-nerdfont = final: prev: {
+    cockpit = prev.cockpit.overrideAttrs (old: {
+      postInstall = (old.postInstall or "") + ''
+        FONT_DIR=$out/share/cockpit/static
+        cp ${final.nerd-fonts.fira-code}/share/fonts/truetype/NerdFonts/FiraCode/FiraCodeNerdFont-Regular.ttf $FONT_DIR/
+        cp ${final.nerd-fonts.fira-code}/share/fonts/truetype/NerdFonts/FiraCode/FiraCodeNerdFont-Bold.ttf $FONT_DIR/
+
+        TJS=$out/share/cockpit/systemd/terminal.js.gz
+        zcat $TJS |
+          sed -e 's/fontFamily:"Menlo, Monaco, Consolas, monospace"/fontFamily:"FiraCode Nerd Font, Menlo, Monaco, Consolas, monospace"/' \
+              -e 's|this.wrapper_element=document.createElement("div")|document.fonts.ready.then(()=>{this.terminal.clearTextureAtlas();this.terminal.refresh(0,this.terminal.rows-1)});this.wrapper_element=document.createElement("div")|' |
+          gzip -9 > $TJS.tmp && mv $TJS.tmp $TJS
+
+        TCS=$out/share/cockpit/systemd/terminal.css.gz
+        zcat $TCS | cat - <(echo '@font-face{font-family:"FiraCode Nerd Font";src:url("/cockpit/static/FiraCodeNerdFont-Regular.ttf") format("truetype");font-weight:400;font-display:block}@font-face{font-family:"FiraCode Nerd Font";src:url("/cockpit/static/FiraCodeNerdFont-Bold.ttf") format("truetype");font-weight:700;font-display:block}') | gzip -9 > $TCS.tmp && mv $TCS.tmp $TCS
+      '';
+    });
+  };
+
+  ocr-deu = final: prev: {
+    gnomeExtensions = prev.gnomeExtensions // {
+      native-screenshot-ui-ocr-extended =
+        prev.gnomeExtensions.native-screenshot-ui-ocr-extended.overrideAttrs
+          (old: {
+            postPatch = (old.postPatch or "") + ''
+              substituteInPlace ocrProcessor.js \
+                --replace "['tesseract', filePath, 'stdout']" "['tesseract', filePath, 'stdout', '-l', 'deu+eng']"
+            '';
+          });
+    };
+  };
+  # gnome-remote-desktop mit VNC-Backend: upstream/nixpkgs bauen GRD seit 47
+  # ohne VNC (meson: -Dvnc=false) — der Daemon lauscht dann nur auf RDP (3389)
+  # und grdctl kennt keine vnc-Subcommands. Mit -Dvnc=true + libvncserver
+  # kommt der klassische VNC-Server (Port 5900) zurück; Encodings inkl. Tight
+  # handelt libvncserver direkt mit dem VNC-Client aus.
+in
+{
+  inherit
+    gnome-51
+    epiphany-webext
+    cockpit-nerdfont
+    ocr-deu
+    ;
+}

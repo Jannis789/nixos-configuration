@@ -25,14 +25,14 @@ in
     # lannitz selbst ist KEIN age-Secret: die Datei ~/.ssh/lannitz liegt als
     # echte Datei vor und ist der Master-Key für alles andere.
     ssh-arbeit = {
-      file = ../../secrets/arbeit.age;
+      file = ../../../secrets/arbeit.age;
       owner = "jannis";
       group = "users";
       mode = "600";
     };
     # env-Datei (export-Zeilen), wird in der bashrc gesourced
     api-keys-env = {
-      file = ../../secrets/api-keys-env.age;
+      file = ../../../secrets/api-keys-env.age;
       owner = "jannis";
       group = "users";
       mode = "600";
@@ -40,7 +40,7 @@ in
     # kdbx-keychain (Browser-Extension + rclone): Dropbox-Zugang + Test-DB-Passwort.
     # Konsum: Build-Injection der Extension (App-Key) + rclone-Service (Phase 2).
     dropbox-keychain-env = {
-      file = ../../secrets/dropbox-keychain-env.age;
+      file = ../../../secrets/dropbox-keychain-env.age;
       owner = "jannis";
       group = "users";
       mode = "600";
@@ -50,7 +50,7 @@ in
     # ~/.config/rclone/ (home.nix, tmpfiles) macht die Config für manuelle
     # rclone-Aufrufe verfügbar. Kein Secret mehr als Klartext in $HOME.
     rclone-kdbx-conf = {
-      file = ../../secrets/rclone-kdbx-conf.age;
+      file = ../../../secrets/rclone-kdbx-conf.age;
       owner = "jannis";
       group = "users";
       mode = "600";
@@ -59,7 +59,7 @@ in
     # AMO API-Keys (Firefox-Extension-Signierung, web-ext sign --channel unlisted).
     # Konsum: scripts/sign-firefox.sh im kdbx-keychain-Workspace.
     amo-sign-env = {
-      file = ../../secrets/amo-sign-env.age;
+      file = ../../../secrets/amo-sign-env.age;
       owner = "jannis";
       group = "users";
       mode = "600";
@@ -69,38 +69,38 @@ in
     # NICHT entschlüsseln — dort braucht build.yml weiterhin das
     # Repo-Secret NIXOS_SECRETS_TOKEN.
     nixos-secrets-token = {
-      file = ../../secrets/nixos-secrets-token.age;
+      file = ../../../secrets/nixos-secrets-token.age;
       owner = "jannis";
       group = "users";
       mode = "600";
     };
     # Authelia (Service läuft als authelia-main)
     authelia-jwt = {
-      file = ../../secrets/authelia-jwt.age;
+      file = ../../../secrets/authelia-jwt.age;
       owner = "authelia-main";
       group = "authelia-main";
     };
     authelia-storage-key = {
-      file = ../../secrets/authelia-storage-key.age;
+      file = ../../../secrets/authelia-storage-key.age;
       owner = "authelia-main";
       group = "authelia-main";
     };
     authelia-users = {
-      file = ../../secrets/authelia-users.age;
+      file = ../../../secrets/authelia-users.age;
       owner = "authelia-main";
       group = "authelia-main";
     };
     # ACME (Service läuft als acme)
     cloudflare-credentials = {
-      file = ../../secrets/cloudflare-credentials.age;
+      file = ../../../secrets/cloudflare-credentials.age;
       owner = "acme";
       group = "acme";
     };
     # ddclient (läuft als root)
-    cloudflare-token.file = ../../secrets/cloudflare-token.age;
+    cloudflare-token.file = ../../../secrets/cloudflare-token.age;
 
-    cockpit-origin-cert.file = ../../secrets/cockpit-origin-cert.age;
-    cockpit-origin-key.file = ../../secrets/cockpit-origin-key.age;
+    cockpit-origin-cert.file = ../../../secrets/cockpit-origin-cert.age;
+    cockpit-origin-key.file = ../../../secrets/cockpit-origin-key.age;
   }
   // builtins.listToAttrs [
     # KeePass-Keyfile (kdbx-export-key.key) — rotiert nie, liegt statisch in agenix.
@@ -109,7 +109,7 @@ in
     {
       name = "kdbx-export-key.key";
       value = {
-        file = ../../secrets/kdbx-export-key.key.age;
+        file = ../../../secrets/kdbx-export-key.key.age;
         owner = "jannis";
         group = "users";
         mode = "600";

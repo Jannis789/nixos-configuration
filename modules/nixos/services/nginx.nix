@@ -104,7 +104,7 @@
       };
 
       # Moonlight-Web-Stream unter /stream/ — Browser-Client für den
-      # Sunshine-Host (modules/host/moonlight-web.nix). Kein eigenes
+      # Sunshine-Host (modules/nixos/desktop/remote/moonlight-web.nix). Kein eigenes
       # Subdomain-VHost: der hätte einen manuellen CNAME in Cloudflare
       # gebraucht (deshalb war stream.jannis.nix-dev.link damals NXDOMAIN);
       # außerdem braucht der Browser einen Secure Context — TLS terminiert

@@ -13,7 +13,7 @@
 # appimage-runs FHS-Environment vom System durchreicht.
 #
 # Betrieben wird das Ganze über den systemd-Userservice in
-# modules/host/selkies.nix (attach an die echte GNOME-Wayland-Session
+# modules/nixos/desktop/remote/selkies.nix (attach an die echte GNOME-Wayland-Session
 # via --wayland-host-display).
 stdenv.mkDerivation (finalAttrs: {
   pname = "selkies";

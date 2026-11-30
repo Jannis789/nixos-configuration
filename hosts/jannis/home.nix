@@ -58,20 +58,8 @@ in
   home.stateVersion = "26.11";
 
   imports = [
-    ../../modules/atuin.nix
-    ../../modules/font.nix
-    ../../modules/theme.nix
-    ../../modules/gnome
-    ../../modules/goose.nix
-    ../../modules/heron.nix
-    ../../modules/solid-skills.nix
-    ../../modules/ssh.nix
-    ../../modules/starship.nix
-    ../../modules/terminal-browser.nix
-    ../../modules/vscode-insiders.nix
-    ../../modules/workspace.nix
-    # kdbx-keychain: Dropbox ↔ lokale Kopie (rclone bisync), siehe ~/Cloud/kdbx-keychain
-    ../../modules/rclone-kdbx.nix
+    ../../modules/options
+    ../../modules/home
   ];
 
   # ── kdbx-keychain: deklarative Verknüpfungen ──────────────────────────────

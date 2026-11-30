@@ -56,7 +56,7 @@ let
   webTerminalApp = pkgs.stdenv.mkDerivation {
     pname = "web-terminal";
     version = "1.1.1";
-    src = ../../assets/web-terminal;
+    src = ../../../assets/web-terminal;
 
     nativeBuildInputs = [ pkgs.makeWrapper ];
 
