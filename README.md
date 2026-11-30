@@ -21,50 +21,134 @@ entschlüsselt nur auf dem Host) und `nixfmt.yml` (formatiert und committet).
 
 ```
 .
-├── .agents                     # Agent-Kontext für dieses Repo
-│   ├── decisions/              #   ADRs (0001 = dieses Layout)
+├── .agents
+│   ├── decisions
+│   │   └── 0001-repo-layout.md
 │   └── README.md
-├── assets                      # nur Daten + Build-Inputs, kein Nix-Code außer Patches
-│   ├── goose                   #   Globaler Kontext + Provider-Templates
-│   │   ├── skills/*.md         #     ein Skill pro Datei, alphabetisch in den Index
-│   │   ├── custom_*.json       #     __GOOSE_VERSION__ füllt modules/home/cli/goose.nix
+├── .github
+│   └── workflows
+│       ├── build.yml
+│       └── nixfmt.yml
+├── assets
+│   ├── goose
+│   │   ├── skills
+│   │   │   ├── goose-doc-guide.md
+│   │   │   ├── solid.md
+│   │   │   ├── terminal-browser.md
+│   │   │   └── web-search.md
+│   │   ├── custom_nous.json
+│   │   ├── custom_opencode.json
+│   │   ├── custom_zai.json
 │   │   └── goose.md
-│   ├── patches                 #   ALLE .patch-Dateien (libvncserver, sunshine, portal)
-│   └── web-terminal            #   Web-Terminal (server.mjs, index.html)
-│       └── vendor/             #     gepinnte Fremd-Artefakte (webterm, xterm.css)
-├── .github/workflows           # build.yml (eval+dry-run), nixfmt.yml (Auto-Format)
+│   ├── patches
+│   │   ├── libvncserver-prefer-tight.patch
+│   │   ├── sunshine-mutter-input.patch
+│   │   └── xdg-desktop-portal-gnome-virtual-monitor-size.patch
+│   └── web-terminal
+│       ├── vendor
+│       │   ├── webterm
+│       │   │   ├── README.md
+│       │   │   ├── webterm.css
+│       │   │   └── webterm.standalone.global.js
+│       │   └── xterm.css
+│       ├── index.html
+│       └── server.mjs
 ├── hosts
 │   └── jannis
-│       ├── configuration.nix   #   Policy: welche Fähigkeiten hat dieser Host
-│       ├── hardware-configuration.nix  #   GENERIERT — nicht editieren
-│       └── home.nix            #   Policy: welche User-Fähigkeiten (+ Importe)
-├── modules                     # Ports + Adapter
-│   ├── options                 #   PORTS: eigene Optionen (Typen + Defaults)
-│   │   ├── default.nix         #     Aggregator
-│   │   └── vscode-insiders.nix #     programs.vscode-insiders inkl. settings (eine Quelle für GUI + Web)
-│   ├── nixos                   #   Adapter, System: Aggregator = default.nix
-│   │   ├── base                #     boot.nix network.nix users.nix nix-settings.nix compatibility.nix
-│   │   ├── services            #     nginx.nix authelia.nix acme-ddns.nix agenix.nix cockpit.nix sonarqube.nix
-│   │   ├── desktop             #     desktop.nix editor.nix gaming.nix + remote/
-│   │   │   └── remote          #       remote-desktop.nix sunshine.nix moonlight-web.nix (selkies deaktiviert)
-│   │   └── web                 #     web-terminal.nix
-│   └── home                    #   Adapter, User: Aggregator = default.nix
-│       ├── cli                 #     atuin starship ssh goose heron terminal-browser rclone-kdbx
-│       ├── gui                 #     gnome/ theme.nix font.nix vscode-insiders.nix
-│       ├── common              #     workspace.nix solid-skills.nix
-│       └── web                 #     vscode-serve-web.nix (systemd-User-Service + Settings-Seed)
-├── overlays                    # Aggregator default.nix faltet die Gruppen
-│   ├── vscode-insiders.nix  remote-desktop.nix  desktop.nix  packages.nix
-├── packages                    # Builds (callPackage-Ziele)
-│   ├── sunshine-display-mode/  #   Ordner-Form: default.nix + sunshine-display-mode.py
-│   ├── kdbx-keychain-keyfile-host/  #   Ordner-Form: default.nix + host.py
-│   └── hanabi.nix  helium.nix  moonlight-web.nix  selkies.nix  terminal-browser.nix
-├── secrets                     # alles mit Keys
-│   ├── README.md               #   Workflow: Secret anlegen, nutzen, rotieren
-│   ├── rules.nix               #   Empfänger-Regeln (ops-Datei, nicht importiert)
-│   ├── ssh-keys.nix            #   öffentliche SSH-Keys (flake.nix importiert sie)
+│       ├── configuration.nix
+│       ├── hardware-configuration.nix
+│       └── home.nix
+├── modules
+│   ├── options
+│   │   ├── default.nix
+│   │   └── vscode-insiders.nix
+│   ├── nixos
+│   │   ├── base
+│   │   │   ├── boot.nix
+│   │   │   ├── compatibility.nix
+│   │   │   ├── default.nix
+│   │   │   ├── network.nix
+│   │   │   ├── nix-settings.nix
+│   │   │   └── users.nix
+│   │   ├── desktop
+│   │   │   ├── remote
+│   │   │   │   ├── default.nix
+│   │   │   │   ├── moonlight-web.nix
+│   │   │   │   ├── remote-desktop.nix
+│   │   │   │   ├── selkies.nix
+│   │   │   │   └── sunshine.nix
+│   │   │   ├── default.nix
+│   │   │   ├── desktop.nix
+│   │   │   ├── editor.nix
+│   │   │   └── gaming.nix
+│   │   ├── services
+│   │   │   ├── acme-ddns.nix
+│   │   │   ├── agenix.nix
+│   │   │   ├── authelia.nix
+│   │   │   ├── cockpit.nix
+│   │   │   ├── default.nix
+│   │   │   ├── nginx.nix
+│   │   │   └── sonarqube.nix
+│   │   ├── web
+│   │   │   ├── default.nix
+│   │   │   └── web-terminal.nix
+│   │   └── default.nix
+│   └── home
+│       ├── cli
+│       │   ├── atuin.nix
+│       │   ├── default.nix
+│       │   ├── goose.nix
+│       │   ├── heron.nix
+│       │   ├── rclone-kdbx.nix
+│       │   ├── ssh.nix
+│       │   ├── starship.nix
+│       │   └── terminal-browser.nix
+│       ├── common
+│       │   ├── default.nix
+│       │   ├── solid-skills.nix
+│       │   └── workspace.nix
+│       ├── gui
+│       │   ├── gnome
+│       │   │   ├── default.nix
+│       │   │   ├── dock.nix
+│       │   │   └── extensions.nix
+│       │   ├── default.nix
+│       │   ├── font.nix
+│       │   ├── theme.nix
+│       │   └── vscode-insiders.nix
+│       ├── web
+│       │   ├── default.nix
+│       │   └── vscode-serve-web.nix
+│       └── default.nix
+├── overlays
+│   ├── default.nix
+│   ├── desktop.nix
+│   ├── packages.nix
+│   ├── remote-desktop.nix
+│   └── vscode-insiders.nix
+├── packages
+│   ├── kdbx-keychain-keyfile-host
+│   │   ├── default.nix
+│   │   └── host.py
+│   ├── sunshine-display-mode
+│   │   ├── default.nix
+│   │   └── sunshine-display-mode.py
+│   ├── hanabi.nix
+│   ├── helium.nix
+│   ├── moonlight-web.nix
+│   ├── selkies.nix
+│   └── terminal-browser.nix
+├── secrets
+│   ├── README.md
+│   ├── rules.nix
+│   ├── ssh-keys.nix
 │   └── *.age
-├── AGENTS.md  README.md  flake.nix  flake.lock  treefmt.toml  .gitignore
+├── .gitignore
+├── AGENTS.md
+├── README.md
+├── flake.lock
+├── flake.nix
+└── treefmt.toml
 ```
 
 ## Wohin gehört was
