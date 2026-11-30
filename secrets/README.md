@@ -10,7 +10,7 @@ Alle Secrets sind **ausschließlich** an den Pubkey von `~/.ssh/lannitz` verschl
 
 - **`~/.ssh/lannitz` ist der Master-Key** — eine echte Datei auf diesem Rechner,
   von Nix/Git nicht verwaltet. Root liest sie beim Boot (`age.identityPaths`
-  in `modules/host/agenix.nix`), um alle Secrets zu entschlüsseln.
+  in `modules/nixos/services/agenix.nix`), um alle Secrets zu entschlüsseln.
 - **Bitte extern sichern** (USB-Stick/Passwort-Manager): Geht die Platte flöten
   und der Key ist weg, sind alle Secrets unwiederbringlich verschlüsselt.
 - Auf einem **neuen Rechner** zuerst `~/.ssh/lannitz` rüberkopieren — dann
@@ -26,7 +26,7 @@ Alle Secrets sind **ausschließlich** an den Pubkey von `~/.ssh/lannitz` verschl
    ```bash
    agenix -e secrets/<name>.age
    ```
-3. **Deklarieren** in `modules/host/agenix.nix` unter `age.secrets`:
+3. **Deklarieren** in `modules/nixos/services/agenix.nix` unter `age.secrets`:
    ```nix
    <name>.file = ../../secrets/<name>.age;
    # plus owner/group/mode, wenn nicht root die Datei lesen soll

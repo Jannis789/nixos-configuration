@@ -49,6 +49,14 @@
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Hub-Dashboard unter https://jannis.nix-dev.link/ — reine statische
+    # Seite, kein Flake (flake = false). nginx-root via
+    # hosts/jannis/configuration.nix; Update mit `nix flake update hub`.
+    hub = {
+      url = "github:Jannis789/web-control-monitor";
+      flake = false;
+    };
   };
 
   outputs =
@@ -63,7 +71,7 @@
       # ehemalige path:-Input ~/.config/nixos-secrets ist Geschichte.
       secrets = import ./secrets/ssh-keys.nix;
 
-      overlays = import ./overlays.nix { };
+      overlays = import ./overlays { };
 
       mkHost =
         {
@@ -92,10 +100,9 @@
               nixpkgs.config.allowUnfree = true;
               nixpkgs.overlays = [
                 overlays."vscode-insiders"
-                overlays.hanabi
                 overlays.ocr-deu
                 overlays.gnome-51
-                overlays."terminal-browser"
+                overlays.local
               ]
               ++ hostOverlays;
 
@@ -131,11 +138,9 @@
         hostOverlays = [
           overlays.sunshine-virtual
           overlays.xdg-desktop-portal-gnome-virtual
-          overlays.helium
           overlays.epiphany-webext
           overlays.cockpit-nerdfont
           overlays.grd-vnc
-          overlays.selkies
         ];
         extraModules = [ inputs.epic-games-launcher.nixosModules.default ];
       };

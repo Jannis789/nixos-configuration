@@ -31,7 +31,7 @@
       #   assets/goose/skills/<name>.md  — ein Abschnitt pro Skill
       # Neuer Skill = neue .md-Datei, wird automatisch (alphabetisch
       # sortiert) in den Index aufgenommen.
-      skillsDir = ../assets/goose/skills;
+      skillsDir = ../../../assets/goose/skills;
       skillFiles =
         let
           names = builtins.attrNames (builtins.readDir skillsDir);
@@ -40,7 +40,7 @@
           builtins.sort builtins.lessThan (builtins.filter (lib.hasSuffix ".md") names)
         );
       globalContext = pkgs.writeText "goose-global-context.md" (
-        lib.concatStringsSep "\n" (map builtins.readFile ([ ../assets/goose/goose.md ] ++ skillFiles))
+        lib.concatStringsSep "\n" (map builtins.readFile ([ ../../../assets/goose/goose.md ] ++ skillFiles))
       );
 
       # Custom-Provider-JSONs: __GOOSE_VERSION__-Platzhalter wird mit der
@@ -50,7 +50,7 @@
         name:
         pkgs.writeText name (
           lib.replaceStrings [ "__GOOSE_VERSION__" ] [ goosePkg.version ] (
-            builtins.readFile (../assets/goose + "/${name}")
+            builtins.readFile (../../../assets/goose + "/${name}")
           )
         );
     in

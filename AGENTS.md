@@ -30,6 +30,7 @@ formatiert und committet selbst.
 - Nur Pfade/Importe verschieben und Verhalten ändern nie im selben Commit.
 - Neue Dateien müssen gestaged sein, sonst sind sie für das Flake unsichtbar.
 - `nix eval` statt „wird schon": Pfadfehler fallen erst beim Eval auf.
+- PR **erst im Chat zeigen**, nicht direkt mergen.
 
 ## Harte Regeln
 
@@ -37,28 +38,39 @@ formatiert und committet selbst.
    Nix-Store** (`.drv`, Build-Logs und Store-Pfade sind world-readable).
    Keys zur Laufzeit aus `/run/agenix/…` lesen.
 2. `hosts/*/hardware-configuration.nix` ist generiert — nicht editieren.
-3. Patches ausschließlich in `packages/patches/`.
-4. `assets/` = Daten (HTML/JS/CSS/MD/JSON), **kein** Nix-Code, keine Patches.
+3. Patches ausschließlich in `assets/patches/`.
+4. `assets/` = Daten (HTML/JS/CSS/MD/JSON) — **kein** Nix-Code. Einzige
+   Ausnahme: `assets/patches/` (`*.patch` sind Build-Inputs).
 5. `secrets/` = alles mit Keys/Verschlüsselung (`*.age`, `rules.nix`,
    `ssh-keys.nix`).
 6. Keine Build-Artefakte committen (`result`, `__pycache__`, `out/`, `*.vsix`).
+7. Adapter kennen einander nicht: gemeinsames Verhalten über eine Option in
+   `modules/options/`, nicht durch Import des anderen Adapter-Moduls.
+8. Das Hub-Dashboard (`/`) lebt **nicht** in diesem Repo, sondern in
+   `Jannis789/web-control-monitor` (Flake-Input `hub`). Web-Inhalte mit
+   eigenem Lebenszyklus gehören dort hin, nicht nach `assets/`.
+9. Eigene Pakete werden nach `packages/` gelegt und über
+   `overlays/local.nix` als `pkgs.local.<name>` sichtbar gemacht. Module und
+   Hosts benutzen nur `pkgs.local.<name>` — **kein** `callPackage ../../packages/…`
+   außerhalb von `overlays/`. Prüfen:
+   `grep -rn '../packages/' --include='*.nix' modules hosts` muss leer sein.
 
 ## Architektur in einem Satz
 
 Hexagonal, so weit Nix das trägt: `hosts/` = Policy, `modules/options/` =
-Ports, `modules/nixos/*` und `modules/home/{cli,gui}` = Adapter,
-`packages/ assets/ secrets/` = geteilter Kern. Details und Migrationsplan:
+Ports, `modules/nixos/*` und `modules/home/{cli,gui,common,web}` = Adapter,
+`packages/ overlays/ assets/ secrets/` = geteilter Kern. Details:
 [`.agents/decisions/0001-repo-layout.md`](.agents/decisions/0001-repo-layout.md).
 
 ## WIP (Stand 2026-11-30)
 
 | Thema | Stand | Nächster Schritt |
 |---|---|---|
-| **Hub-Dashboard** | `assets/hub/index.html` entfernt; `https://jannis.nix-dev.link/` antwortet bewusst `404` | Eigenes Repo anlegen, als Flake-Input einbinden, `modules/host/nginx.nix` → `root = "${hubPkg}";` |
-| **Repo-Layout E2–E4** | E1 erledigt (Patches, Paketordner, `secrets/`) | E2 `overlays/` splitten → E3 `modules/nixos/{base,services,desktop,web}` → E4 `modules/home/{cli,gui,common}` |
-| **Sunshine** | läuft, aber unaufgeräumt: Portal-Patches in `overlays.nix` (Zeilen ~90–120), `sunshine-display-mode` als Klimmzug für adaptive Auflösung, `modules/host/sunshine.nix` ~400 Zeilen | Gesamtreview: was ist noch nötig (Sunshine-Version, Portal-Patches, Display-Mode) und was fällt weg |
+| **Hub-Dashboard** | eigenes Repo `Jannis789/web-control-monitor` (nur `index.html` + README), als Flake-Input `hub` (`flake = false`) gepinnt; `services.hub.dashboardRoot = inputs.hub` in `hosts/jannis/configuration.nix`, nginx liefert es unter `/` hinter Authelia | Inhalt dort ändern, dann `nix flake update hub` + Switch. Ohne Option bleibt `/` = `404` |
+| **Repo-Layout E1–E4** | E1 (Patches, Paketordner, `secrets/`), E2 (`overlays/`), E3 (`modules/nixos/*`), E4 (`modules/home/*` + `modules/options/`) auf Branch `refactor/layout-e2-e4`, Eval grün | PR zeigen, mergen, danach `nixos-rebuild switch` |
+| **Sunshine** | läuft, aber unaufgeräumt: Portal-Patches in `overlays/remote-desktop.nix`, `sunshine-display-mode` als Klimmzug für adaptive Auflösung, `modules/nixos/desktop/remote/sunshine.nix` ~400 Zeilen | Gesamtreview: was ist noch nötig (Sunshine-Version, Portal-Patches, Display-Mode) und was fällt weg |
 | **kdbx-keychain-Keyfile-Host** | vereinfacht: beide Manifeste aus einem Basis-Attributset (`packages/kdbx-keychain-keyfile-host/`), Chrome-Manifest bleibt nötig (Chromium/Helium) | Nur noch prüfen, ob `allowed_extensions` im Chrome-Manifest wirklich schadet |
 | **SQL-Viewer-Extension** | Repo `Jannis789/vscode-sql-ext` (public), initialer Commit; im Web-IDE **nicht** installiert | Entscheiden: VSIX per CLI in `~/.local/share/vscode-insiders-web/extensions` oder `buildVscodeExtension` im Modul |
-| **Web-IDE-Settings** | Fix drin: Seed schreibt `data/Machine/settings.json` (User-Settings werden vom Browser-Client ignoriert) | nach dem nächsten Switch gegenprüfen |
-| **Secret-Scan** | `gitleaks` nur ad hoc (Setup liegt in `~/workspace/nixvim/scripts/secret-scan.sh`) | `.gitleaks.toml` + Workflow hier ergänzen, Allowlist für `assets/web-terminal/vendor/` |
-| **agenix `secrets/rules.nix`** | verschoben und vervollständigt (`nixos-secrets-token.age` fehlte), wird aber von **nichts** importiert | Entweder in `modules/host/agenix.nix` einbinden oder als reine Ops-Notiz kennzeichnen |
+| **Web-IDE-Settings** | Fix drin: Seed schreibt `data/User/` **und** `data/Machine/settings.json` (User-Settings werden vom Browser-Client ignoriert); Source kommt aus `modules/options/vscode-insiders.nix` | nach dem nächsten Switch gegenprüfen |
+| **Secret-Scan** | `gitleaks` nur ad hoc (Setup liegt in `~/workspace/nixvim/scripts/secret-scan.sh`); Fund im Repo ist ein FP in `assets/web-terminal/vendor/` | `.gitleaks.toml` + Workflow hier ergänzen, Allowlist für `assets/web-terminal/vendor/` |
+| **agenix `secrets/rules.nix`** | verschoben und vervollständigt (`nixos-secrets-token.age` fehlte), wird aber von **nichts** importiert | Entweder in `modules/nixos/services/agenix.nix` einbinden oder als reine Ops-Notiz kennzeichnen |

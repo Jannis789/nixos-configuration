@@ -20,7 +20,7 @@
   };
 
   # Animationen an (2026-11-25): 2026-11-24 als PoC für Streaming-Latenz
-  # (RDP/Selkies) testweise aus, wieder zurückgedreht. Falls Streams ruckeln:
+  # (RDP) testweise aus, wieder zurückgedreht. Falls Streams ruckeln:
   # hier wieder auf false setzen statt am laufenden System.
   dconf.settings."org/gnome/desktop/interface" = {
     enable-animations = true;
@@ -62,7 +62,7 @@
   # schlug fehl, solange gvd lief, und funktionierte sofort nach
   # `systemctl --user disable --now gnome-remote-desktop`).
   # Adaptive Auflösung macht jetzt sunshine-display-mode (siehe
-  # modules/host/sunshine.nix); der virtuelle gvd-Monitor (extend) wird
+  # modules/nixos/desktop/remote/sunshine.nix); der virtuelle gvd-Monitor (extend) wird
   # dafür nicht mehr gebraucht. Wer RDP/VNC zurückwill: hier wieder true
   # setzen UND sunshine abschalten — parallel geht nicht.
   dconf.settings."org/gnome/desktop/remote-desktop/rdp" = {
@@ -71,7 +71,7 @@
   };
 
   # VNC-Freigabe ebenfalls aus (gleicher Grund wie oben). Das VNC-Backend
-  # wird über das Overlay "grd-vnc" (overlays.nix) einkompiliert; das
+  # wird über das Overlay "grd-vnc" (./overlays/remote-desktop.nix) einkompiliert; das
   # Passwort läge im GNOME-Keyring (`grdctl vnc set-password`).
   dconf.settings."org/gnome/desktop/remote-desktop/vnc" = {
     enable = false;

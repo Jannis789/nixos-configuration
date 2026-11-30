@@ -14,8 +14,8 @@
       # /dev/uinput für Gamepads: systemd-udev gibt uinput an die
       # Gruppe "input" (0660) — Gamepads erscheinen dadurch als echte
       # Kernel-Geräte, die Steam/Proton ohne Interposer finden. Genutzt
-      # von Sunshines uinput-Input (modules/host/sunshine.nix; das NixOS-
-      # Modul setzt hardware.uinput.enable) und früher von Selkies.
+      # von Sunshines uinput-Input (modules/nixos/desktop/remote/sunshine.nix; das NixOS-
+      # Modul setzt hardware.uinput.enable).
       "input"
     ];
     linger = true;
@@ -30,7 +30,7 @@
   users.users.virtual-jannis = {
     isNormalUser = true;
     # Feste UID: /run/user/1001, user@1001.service und die System-Unit
-    # sunshine-stream (modules/host/sunshine.nix) verweisen darauf.
+    # sunshine-stream (modules/nixos/desktop/remote/sunshine.nix) verweisen darauf.
     uid = 1001;
     home = "/home/virtual-jannis";
     description = "Stream-Session (Headless GNOME)";
@@ -48,7 +48,7 @@
     # AKTUELL NICHT GENUTZT: der Stream läuft seit dem Umbau wieder im
     # Konto jannis (gleiche Programme/Home, zweiter Display). Der Account
     # bleibt als Reserve/Experimentierkonto, startet aber nichts mehr
-    # (linger = false), solange modules/host/sunshine.nix ihn nicht nutzt.
+    # (linger = false), solange modules/nixos/desktop/remote/sunshine.nix ihn nicht nutzt.
     linger = false;
   };
 

@@ -1,7 +1,7 @@
 # Sunshine + Moonlight — die EINE Streaming-Lösung für diesen Host.
 #
-# Warum Sunshine und nicht Selkies (modules/host/selkies.nix)?
-# Selkies kann zwei der drei Anforderungen nicht erfüllen:
+# Warum Sunshine und kein Browser-Streaming (Selkies, am 2026-11-30 entfernt)?
+# Ein Browser-Client konnte zwei der drei Anforderungen nicht erfüllen:
 #   * adaptive Auflösung: der Portal-Capture hängt an der Host-Auflösung
 #     (3440x1440), Resize-Requests sind auf GNOME ein No-Op;
 #   * das Bild läuft als H.264 über WebSocket/TCP — Head-of-Line-Blocking,
@@ -14,7 +14,7 @@
 #   1. nach Reboot ohne Login nutzbar → Autologin + Sunshine-User-Service
 #      auf graphical-session.target (siehe unten, inkl. Lock-Warnung).
 #   2. geringe Latenz → UDP + VA-API/H.264 (radeonsi), Animationen aus
-#      (modules/gnome).
+#      (modules/home/gui/gnome).
 #   3. adaptive Auflösung → global_prep_cmd schreibt die Client-Auflösung
 #      nach ~/.config/sunshine/virtual_monitor_size; das gepatchte
 #      xdg-desktop-portal-gnome legt den virtuellen Monitor genau in dieser
@@ -43,7 +43,7 @@
   ...
 }:
 let
-  displayMode = pkgs.callPackage ../../packages/sunshine-display-mode { };
+  displayMode = pkgs.local.sunshine-display-mode;
 
   # Sollzustand des Schreibtischs (nur noch für den Notausgang
   # capture = "kms" relevant — mit dem virtuellen Monitor wird am
@@ -51,7 +51,7 @@ let
   deskProfile = "DP-3=3440x1440@165,HDMI-1=2560x1440@144";
 
   # Übergibt die Client-Auflösung an das gepatchte
-  # xdg-desktop-portal-gnome (overlays.nix: xdg-desktop-portal-gnome-virtual).
+  # xdg-desktop-portal-gnome (overlays/remote-desktop.nix: xdg-desktop-portal-gnome-virtual).
   # Sunshine ruft Prep-Commands VOR dem Aufbau der Capture-Session auf und
   # setzt in der Umgebung SUNSHINE_CLIENT_WIDTH/HEIGHT/FPS
   # (src/process.cpp). Das Portal-Backend liest daraus den preferred mode
@@ -250,7 +250,7 @@ let
   # Eigner Profil-Ordner fuer die Chromium-Familie (siehe Modul-Body):
   # sonst verweigert der zweite Start "Profil wird bereits verwendet".
   streamHelium = pkgs.writeShellScriptBin "stream-helium" ''
-    exec ${pkgs.helium}/bin/helium \
+    exec ${pkgs.local.helium}/bin/helium \
       --user-data-dir="''${XDG_CONFIG_HOME:-$HOME/.config}/sunshine/stream-helium" \
       "$@"
   '';
@@ -295,7 +295,7 @@ in
       # Capture über das Portal, aber mit einem VIRTUELLEN Monitor:
       # Sunshine fragt in ScreenCast.SelectSources types=VIRTUAL (4) statt
       # types=MONITOR (1) an — das erledigt das Overlay `sunshine-virtual`
-      # (overlays.nix, postPatch auf src/platform/linux/portalgrab.cpp).
+      # (overlays/remote-desktop.nix, postPatch auf src/platform/linux/portalgrab.cpp).
       # mutter legt daraufhin einen zusätzlichen, unsichtbaren Monitor an,
       # der von den physischen Ausgängen, ihren Modi und ihrer EDID
       # unabhängig ist. Der Stream hängt damit nicht mehr an einem
@@ -359,7 +359,6 @@ in
   # --- Anforderung 1: nach Reboot ohne Login nutzbar ---
   # Autologin: der GDM-Greeter ist eine eigene Session und NICHT capturable,
   # deshalb muss die echte Session von selbst hochkommen.
-  # (Identische Werte setzt modules/host/selkies.nix — harmlos, gleicher Wert.)
   #
   # WICHTIG, unverändert gültig (PoC 2026-11-24): NICHT nach dem Autologin
   # sperren. Der Lockscreen läuft im Session-Mode "unlock-dialog" mit
@@ -407,7 +406,7 @@ in
   # WAYLAND_DISPLAY=wayland-0 und landeten auf dem physischen Schreibtisch,
   # und der Stream hätte das dconf/PermissionStore des Schreibtischs benutzt.
   #
-  # Die Portal-Patches (overlays.nix / packages/patches) sorgen dafür, dass
+  # Die Portal-Patches (overlays/remote-desktop.nix / assets/patches) sorgen dafür, dass
   #   * der virtuelle Monitor in Client-Auflösung angelegt wird
   #     (RecordVirtual "modes" ← ~/.config/sunshine/virtual_monitor_size,
   #     Default 1920x1080@60),

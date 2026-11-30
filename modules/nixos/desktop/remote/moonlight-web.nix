@@ -26,7 +26,7 @@
 # 443/nginx (langsamer, aber firewallfest).
 { pkgs, lib, ... }:
 let
-  moonlightWeb = pkgs.callPackage ../../packages/moonlight-web.nix { };
+  moonlightWeb = pkgs.local.moonlight-web;
 
   stateDir = "/var/lib/moonlight-web";
 
@@ -44,7 +44,7 @@ in
         "${moonlightWeb}/lib/moonlight-web/web-server"
         "--bind-address 127.0.0.1:8080"
         # Sämtliche Routen unter /stream (nginx reicht den Pfad unverändert
-        # durch, siehe modules/host/nginx.nix).
+        # durch, siehe modules/nixos/services/nginx.nix).
         "--path-prefix /stream"
         # Auth über den Reverse Proxy: nginx setzt Remote-User nach Authelia.
         "--forwarded-header Remote-User"

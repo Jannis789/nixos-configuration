@@ -16,11 +16,11 @@
 #    sonst läuft ewig die alte Version weiter.
 #
 #    Das VNC-Backend (Port 5900, Passwort via `grdctl vnc set-password`)
-#    wird über das Overlay "grd-vnc" in overlays.nix einkompiliert —
+#    wird über das Overlay "grd-vnc" in ./overlays/remote-desktop.nix (@grd-vnc) einkompiliert —
 #    nixpkgs baut GRD defaultmäßig nur mit RDP. Das Overlay patcht
 #    libvncserver außerdem so, dass der Server Tight bevorzugt, sobald
 #    der Client es anbietet (RFB wählt sonst das erste Encoding der
-#    Client-Liste). dconf-Settings: modules/gnome
+#    Client-Liste). dconf-Settings: modules/home/gui/gnome
 #    (org/gnome/desktop/remote-desktop/vnc).
 { lib, ... }:
 {
@@ -30,7 +30,7 @@
   # System-Daemon ("Remote Login": RDP-Logins mit EIGENEN Headless-Sessions)
   # NICHT automatisch starten. Er belegt Port 3389 und fängt damit alle
   # RDP-Verbindungen ab, die zum USER-Daemon (Desktop Sharing, extend-Modus
-  # aus modules/gnome) gehören — genau das passierte am 2026-11-24: Client
+  # aus modules/home/gui/gnome) gehören — genau das passierte am 2026-11-24: Client
   # landete auf dem System-Daemon (Auth-Fehler "Could not find user in SAM
   # database", dessen Credentials via `sudo grdctl --system` gepflegt würden),
   # während der User-Daemon mit dem virtuellen Monitor kein einziges Paket
