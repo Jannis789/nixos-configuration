@@ -60,7 +60,9 @@ entschlüsselt nur auf dem Host) und `nixfmt.yml` (formatiert und committet).
 │       └── home.nix
 ├── modules
 │   ├── options
-│   │   ├── default.nix
+│   │   ├── home.nix
+│   │   ├── hub.nix
+│   │   ├── nixos.nix
 │   │   └── vscode-insiders.nix
 │   ├── nixos
 │   │   ├── base
@@ -155,7 +157,7 @@ entschlüsselt nur auf dem Host) und `nixfmt.yml` (formatiert und committet).
 |---|---|---|
 | Wurzel | `flake.nix`, `flake.lock`, `treefmt.toml`, `README.md`, `AGENTS.md`, `.gitignore` | Nur Build-/Meta-Dateien. Kein Code, keine Patches, keine Daten. |
 | `hosts/<host>/` | `configuration.nix`, `hardware-configuration.nix`, `home.nix` | Policy: *was* die Maschine können soll (Importe + Optionen), keine Implementierung. Ein Ordner pro Host. |
-| `modules/options/` | `options.*`-Deklarationen (Typ, Default, Beschreibung) | Nur Ports: kein `systemd`, kein `programs`, kein `home.file`. Wird von mehr als einem Adapter gelesen. |
+| `modules/options/` | `options.*`-Deklarationen (Typ, Default, Beschreibung) | Nur Ports: kein `systemd`, kein `programs`, kein `home.file`. Zwei Einstiegspunkte: `home.nix` (Home-Manager-Namespace, importiert von `hosts/<host>/home.nix`) und `nixos.nix` (NixOS-Namespace, importiert von `hosts/<host>/configuration.nix`). Eine Option gehört in genau einen davon — sonst kennt der andere Namespace sie nicht. |
 | `modules/nixos/<bereich>/` | NixOS-Module mit `system.*` | Bereich: `base`, `services`, `desktop`, `web`. Neue Datei im `default.nix` des Bereichs eintragen. |
 | `modules/nixos/desktop/remote/` | Remote-Desktop-Adapter | sunshine, moonlight-web, remote-desktop — alles, was einen entfernten Bildschirm liefert. |
 | `modules/home/cli/` | Home-Manager-Module ohne Display | Shell, TUI, Agenten, Sync-Dienste (atuin, starship, ssh, goose, heron, rclone-kdbx). |

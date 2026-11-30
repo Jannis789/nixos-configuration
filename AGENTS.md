@@ -46,6 +46,9 @@ formatiert und committet selbst.
 6. Keine Build-Artefakte committen (`result`, `__pycache__`, `out/`, `*.vsix`).
 7. Adapter kennen einander nicht: gemeinsames Verhalten über eine Option in
    `modules/options/`, nicht durch Import des anderen Adapter-Moduls.
+8. Das Hub-Dashboard (`/`) lebt **nicht** in diesem Repo, sondern in
+   `Jannis789/web-control-monitor` (Flake-Input `hub`). Web-Inhalte mit
+   eigenem Lebenszyklus gehören dort hin, nicht nach `assets/`.
 
 ## Architektur in einem Satz
 
@@ -58,7 +61,7 @@ Ports, `modules/nixos/*` und `modules/home/{cli,gui,common,web}` = Adapter,
 
 | Thema | Stand | Nächster Schritt |
 |---|---|---|
-| **Hub-Dashboard** | `assets/hub/index.html` entfernt; `https://jannis.nix-dev.link/` antwortet bewusst `404` | Eigenes Repo anlegen, als Flake-Input einbinden, `modules/nixos/services/nginx.nix` → `root = "${hubPkg}";` |
+| **Hub-Dashboard** | eigenes Repo `Jannis789/web-control-monitor` (nur `index.html` + README), als Flake-Input `hub` (`flake = false`) gepinnt; `services.hub.dashboardRoot = inputs.hub` in `hosts/jannis/configuration.nix`, nginx liefert es unter `/` hinter Authelia | Inhalt dort ändern, dann `nix flake update hub` + Switch. Ohne Option bleibt `/` = `404` |
 | **Repo-Layout E1–E4** | E1 (Patches, Paketordner, `secrets/`), E2 (`overlays/`), E3 (`modules/nixos/*`), E4 (`modules/home/*` + `modules/options/`) auf Branch `refactor/layout-e2-e4`, Eval grün | PR zeigen, mergen, danach `nixos-rebuild switch` |
 | **Sunshine** | läuft, aber unaufgeräumt: Portal-Patches in `overlays/remote-desktop.nix`, `sunshine-display-mode` als Klimmzug für adaptive Auflösung, `modules/nixos/desktop/remote/sunshine.nix` ~400 Zeilen | Gesamtreview: was ist noch nötig (Sunshine-Version, Portal-Patches, Display-Mode) und was fällt weg |
 | **kdbx-keychain-Keyfile-Host** | vereinfacht: beide Manifeste aus einem Basis-Attributset (`packages/kdbx-keychain-keyfile-host/`), Chrome-Manifest bleibt nötig (Chromium/Helium) | Nur noch prüfen, ob `allowed_extensions` im Chrome-Manifest wirklich schadet |

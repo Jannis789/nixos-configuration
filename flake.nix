@@ -49,6 +49,14 @@
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Hub-Dashboard unter https://jannis.nix-dev.link/ — reine statische
+    # Seite, kein Flake (flake = false). nginx-root via
+    # hosts/jannis/configuration.nix; Update mit `nix flake update hub`.
+    hub = {
+      url = "github:Jannis789/web-control-monitor";
+      flake = false;
+    };
   };
 
   outputs =

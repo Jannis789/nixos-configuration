@@ -405,6 +405,22 @@
         "type": "github"
       }
     },
+    "hub": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796073584,
+        "narHash": "sha256-wWh0cBApzRzAfBAoP+C3OSEmT1HnM75RbqHXoFtYOro=",
+        "owner": "Jannis789",
+        "repo": "web-control-monitor",
+        "rev": "3bf7a1582deee42de18177dbb427ae545e44b4ca",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Jannis789",
+        "repo": "web-control-monitor",
+        "type": "github"
+      }
+    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -610,6 +626,7 @@
         "epic-games-launcher": "epic-games-launcher",
         "heron": "heron",
         "home-manager": "home-manager",
+        "hub": "hub",
         "llm-agents": "llm-agents",
         "nixpkgs": "nixpkgs_3",
         "nixvim": "nixvim",

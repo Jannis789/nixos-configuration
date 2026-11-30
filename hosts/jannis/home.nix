@@ -58,7 +58,7 @@ in
   home.stateVersion = "26.11";
 
   imports = [
-    ../../modules/options
+    ../../modules/options/home.nix
     ../../modules/home
   ];
 
