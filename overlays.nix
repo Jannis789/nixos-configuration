@@ -2,9 +2,11 @@
 let
   vscode-insiders = final: prev: {
     vscode-insiders = (prev.vscode.override { isInsiders = true; }).overrideAttrs (oldAttrs: {
+      # Versioniertes Insiders-Artefakt 1.149.0-insider (immutable CDN-URL),
+      # gepinnt am sha256 der Tarball-Datei. Bump: curl -s "https://update.code.visualstudio.com/api/update/linux-x64/insider/latest"
       src = builtins.fetchTarball {
-        url = "https://code.visualstudio.com/sha/download?build=insider&os=linux-x64";
-        sha256 = "04d2hb4fi1r3xfkkcyqys44zfl6xhkpzbf7nlf1lv7vafh5xwp1s";
+        url = "https://vscode.download.prss.microsoft.com/dbazure/download/insider/ece165ef0878f6e663a4dd0f1ef99fd318f64443/code-insider-x64-1796030358.tar.gz";
+        sha256 = "06wypjz5khn78zffzjg707s7ih7lnl1kcw7hkn5n00h7dhimwd77";
       };
       version = "latest";
       buildInputs = oldAttrs.buildInputs ++ [
