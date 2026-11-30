@@ -26,4 +26,6 @@ in
   "secrets/cloudflare-token.age".publicKeys = [ lannitz ];
   "secrets/cockpit-origin-cert.age".publicKeys = [ lannitz ];
   "secrets/cockpit-origin-key.age".publicKeys = [ lannitz ];
+  # GitHub-/Forge-Token für das Secrets-Repo (Clone/Restore)
+  "secrets/nixos-secrets-token.age".publicKeys = [ lannitz ];
 }
