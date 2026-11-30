@@ -259,6 +259,7 @@ in
     # PATH. Nix statt uv-Installer (astral.sh legt unverwaltete Binaries in
     # ~/.local/bin ab, das ist nicht im PATH der systemd-User-Services).
     python3
+    uv
   ];
 
   # API-Keys kommen aus dem age-Secret "api-keys-env" und werden in
