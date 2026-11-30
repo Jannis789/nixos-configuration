@@ -9,21 +9,15 @@ let
   # Build-Log (world-readable). Private Repos (secrets,
   # nixos-configuration-private) und lokale Experimente stehen bewusst nicht
   # drin. nixos-configuration selbst auch nicht — das ist der Checkout, aus
-  # dem dieser Aktivierungscode kommt.
+  # dem dieser Aktivierungscode kommt. Alte Repos (GtkChess, SnakeJava,
+  # spring-cart, MES_SystemMonitor, gtkChess) werden bei Bedarf von Hand
+  # geklont statt bei jeder Aktivierung mitgezogen.
   repos = {
-    # Aktiv in Benutzung
     heron = "git@github.com:Jannis789/heron.git";
     kdbx-keychain-extension = "git@github.com:Jannis789/kdbx-keychain-extension.git";
     nixvim = "git@github.com:Jannis789/nixvim.git";
     vscode-sql-ext = "git@github.com:Jannis789/vscode-sql-ext.git";
     web-control-monitor = "git@github.com:Jannis789/web-control-monitor.git";
-
-    # Altbestand (nur noch zum Nachschlagen)
-    GtkChess = "git@github.com:Jannis789/GtkChess.git";
-    SnakeJava = "git@github.com:Jannis789/SnakeJava.git";
-    "de.csbme.MES_SystemMonitor" = "git@github.com:Jannis789/de.csbme.MES_SystemMonitor.git";
-    "io.github.gtkChess" = "git@github.com:Jannis789/io.github.gtkChess.git";
-    spring-cart = "git@github.com:Jannis789/spring-cart.git";
   };
 in
 {
