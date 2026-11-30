@@ -17,7 +17,7 @@
     ethtool
     gjs
     epiphany
-    helium
+    local.helium
     fragments
     # kdbx-keychain (Phase 5): Desktop-Client für die KDBX auf Dropbox
     # (lokal synchronisiert via rclone, siehe ~/Cloud/kdbx-keychain)
@@ -28,7 +28,7 @@
     gnomeExtensions.clipboard-indicator
     # gnomeExtensions.customize-clock-on-lock-screen # deprecated
     gnomeExtensions.native-screenshot-ui-ocr-extended
-    gnomeExtensions.hanabi
+    local.hanabi
     # gnomeExtensions.user-themes # TODO: currently unsupported
     gnomeExtensions.color-picker
     gnomeExtensions.astra-monitor

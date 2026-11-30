@@ -124,7 +124,7 @@ entschlüsselt nur auf dem Host) und `nixfmt.yml` (formatiert und committet).
 ├── overlays
 │   ├── default.nix
 │   ├── desktop.nix
-│   ├── packages.nix
+│   ├── local.nix
 │   ├── remote-desktop.nix
 │   └── vscode-insiders.nix
 ├── packages
@@ -165,7 +165,7 @@ entschlüsselt nur auf dem Host) und `nixfmt.yml` (formatiert und committet).
 | `modules/home/common/` | Home-Manager ohne UI-Bezug | `workspace.nix`, `solid-skills.nix`. |
 | `modules/home/web/` | Browser-ausgelieferte User-Services | `vscode-serve-web.nix`. Liegt unter `home`, weil der Service `config.programs.vscode-insiders` (User-Option) liest. |
 | `modules/<bereich>/<feature>/` | Modul + eng zugehörige Teile | Sobald ein Feature mehr als eine Datei braucht (`gui/gnome/`). |
-| `overlays/` | Ein Overlay pro Gruppe, `default.nix` = Aggregator | Neue Overlay-Gruppe in `overlays/default.nix` zur `groups`-Liste. |
+| `overlays/` | Ein Overlay pro Gruppe, `default.nix` = Aggregator | Neue Overlay-Gruppe in `overlays/default.nix` zur `groups`-Liste. **Eigene Pakete** aus `packages/` erscheinen ausschließlich über `overlays/local.nix` als `pkgs.local.<name>` — Module und Hosts referenzieren `packages/` nie per Pfad (kein `../../packages/…`). |
 | `packages/` | `callPackage`-Ziele | Eine Datei → `packages/<name>.nix`. Mehrere Dateien → `packages/<name>/default.nix` **plus** Geschwisterdateien, kein Namensvetter `<name>.nix` daneben. |
 | `assets/patches/` | **Alle** `.patch` | Ein Ort für alle Patches, egal zu welchem Paket. Kein `packages/patches/`. |
 | `assets/<feature>/` | HTML/JS/CSS, Markdown, JSON-Templates, Bilder | Wird per Pfad (`../../assets/…`) gerendert oder ausgeliefert. **Kein Nix-Code, keine Secrets.** Fremd-Artefakte unter `vendor/`. |

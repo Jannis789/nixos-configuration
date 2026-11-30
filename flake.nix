@@ -100,10 +100,9 @@
               nixpkgs.config.allowUnfree = true;
               nixpkgs.overlays = [
                 overlays."vscode-insiders"
-                overlays.hanabi
                 overlays.ocr-deu
                 overlays.gnome-51
-                overlays."terminal-browser"
+                overlays.local
               ]
               ++ hostOverlays;
 
@@ -139,7 +138,6 @@
         hostOverlays = [
           overlays.sunshine-virtual
           overlays.xdg-desktop-portal-gnome-virtual
-          overlays.helium
           overlays.epiphany-webext
           overlays.cockpit-nerdfont
           overlays.grd-vnc

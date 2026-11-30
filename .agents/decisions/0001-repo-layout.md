@@ -64,6 +64,11 @@ Abweichungen vom ersten Entwurf, nach der Umsetzung korrigiert:
   (Eval-Fehler). `web/` bleibt die Achse „im Browser ausgeliefert".
 - **`sunshine`/`moonlight` → `desktop/remote/`** statt `nixos/remote/`: sie sind
   Teil der Desktop-Fähigkeit, nicht ein eigener Bereich.
+- **Eigene Pakete unter `pkgs.local.<name>`** statt flach in `pkgs`: `overlays/local.nix`
+  bündelt alle sechs Pakete aus `packages/`, Module/Hosts kennen keine Pfade mehr.
+  Flache Namen (`pkgs.helium`) hätten den globalen Namensraum mit Namen belegt,
+  die es in nixpkgs nicht gibt; ein späteres Upstream-Paket desselben Namens würde
+  dann stillschweigend überschrieben.
 - **`selkies` entfernt** (2026-11-30): Modul, Paket und Overlay gelöscht —
   konnte keine adaptive Auflösung und blieb hinter Sunshine zurück.
 - **Overlays nach Gruppe**, nicht nach Paket: `vscode-insiders`, `remote-desktop`,

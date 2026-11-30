@@ -26,7 +26,7 @@
 # 443/nginx (langsamer, aber firewallfest).
 { pkgs, lib, ... }:
 let
-  moonlightWeb = pkgs.callPackage ../../../../packages/moonlight-web.nix { };
+  moonlightWeb = pkgs.local.moonlight-web;
 
   stateDir = "/var/lib/moonlight-web";
 

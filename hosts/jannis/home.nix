@@ -16,7 +16,7 @@ let
   # Bewusst NICHT über programs.firefox — Release-Browser und -Profil bleiben
   # unangetastet. Produktion (signierte XPI via AMO) siehe unten.
   # Native-Messaging-Host (ADR-010): liefert das agenix-Keyfile zur Unlock-Zeit.
-  kdbxNmh = pkgs.callPackage ../../packages/kdbx-keychain-keyfile-host { };
+  kdbxNmh = pkgs.local.kdbx-keychain-keyfile-host;
 
   # Signierte XPI (AMO unlisted) aus dem GitHub-Release des Extension-Repos
   # (rolling Tag `release`) statt Vendor-Kopie im nixos-Repo. Hash gepinnt:

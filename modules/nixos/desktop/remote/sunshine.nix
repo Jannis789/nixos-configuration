@@ -43,7 +43,7 @@
   ...
 }:
 let
-  displayMode = pkgs.callPackage ../../../../packages/sunshine-display-mode { };
+  displayMode = pkgs.local.sunshine-display-mode;
 
   # Sollzustand des Schreibtischs (nur noch für den Notausgang
   # capture = "kms" relevant — mit dem virtuellen Monitor wird am
@@ -250,7 +250,7 @@ let
   # Eigner Profil-Ordner fuer die Chromium-Familie (siehe Modul-Body):
   # sonst verweigert der zweite Start "Profil wird bereits verwendet".
   streamHelium = pkgs.writeShellScriptBin "stream-helium" ''
-    exec ${pkgs.helium}/bin/helium \
+    exec ${pkgs.local.helium}/bin/helium \
       --user-data-dir="''${XDG_CONFIG_HOME:-$HOME/.config}/sunshine/stream-helium" \
       "$@"
   '';

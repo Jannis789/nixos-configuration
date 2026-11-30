@@ -49,6 +49,11 @@ formatiert und committet selbst.
 8. Das Hub-Dashboard (`/`) lebt **nicht** in diesem Repo, sondern in
    `Jannis789/web-control-monitor` (Flake-Input `hub`). Web-Inhalte mit
    eigenem Lebenszyklus gehören dort hin, nicht nach `assets/`.
+9. Eigene Pakete werden nach `packages/` gelegt und über
+   `overlays/local.nix` als `pkgs.local.<name>` sichtbar gemacht. Module und
+   Hosts benutzen nur `pkgs.local.<name>` — **kein** `callPackage ../../packages/…`
+   außerhalb von `overlays/`. Prüfen:
+   `grep -rn '../packages/' --include='*.nix' modules hosts` muss leer sein.
 
 ## Architektur in einem Satz
 

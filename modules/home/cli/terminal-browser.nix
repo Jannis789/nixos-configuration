@@ -97,8 +97,8 @@ in
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = if flakePkg != null then flakePkg else pkgs.terminal-browser;
-      defaultText = lib.literalExpression "pkgs.terminal-browser";
+      default = if flakePkg != null then flakePkg else pkgs.local.terminal-browser;
+      defaultText = lib.literalExpression "pkgs.local.terminal-browser";
       description = "terminal-browser-Paket (Upstream-Tarball, siehe terminal-browser-Flake).";
     };
 

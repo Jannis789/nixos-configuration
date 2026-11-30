@@ -7,7 +7,7 @@ let
     (import ./vscode-insiders.nix args)
     (import ./remote-desktop.nix args)
     (import ./desktop.nix args)
-    (import ./packages.nix args)
+    (import ./local.nix args)
   ];
 in
 builtins.foldl' (acc: group: acc // group) { } groups
