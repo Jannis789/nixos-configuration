@@ -28,7 +28,10 @@
     gnomeExtensions.clipboard-indicator
     # gnomeExtensions.customize-clock-on-lock-screen # deprecated
     gnomeExtensions.native-screenshot-ui-ocr-extended
-    local.hanabi
+    # local.hanabi — vorerst aus (2026-11-30): Live-Wallpaper-Extension,
+    # Build/GNOME-51-Kompatibilitaet ungeprueft. Overlay in
+    # overlays/local.nix bleibt, damit ein `nix build .#…` jederzeit testbar ist.
+    # local.hanabi
     # gnomeExtensions.user-themes # TODO: currently unsupported
     gnomeExtensions.color-picker
     gnomeExtensions.astra-monitor
