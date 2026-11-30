@@ -77,7 +77,10 @@ stdenv.mkDerivation {
 
   sourceRoot = "terminal-browser";
 
-  nativeBuildInputs = [ makeWrapper patchelf ];
+  nativeBuildInputs = [
+    makeWrapper
+    patchelf
+  ];
   buildInputs = runtimeLibs;
 
   # Upstream ist bereits stripped; dontStrip erhält zusätzlich das
