@@ -20,7 +20,7 @@
   };
 
   # Animationen an (2026-11-25): 2026-11-24 als PoC für Streaming-Latenz
-  # (RDP/Selkies) testweise aus, wieder zurückgedreht. Falls Streams ruckeln:
+  # (RDP) testweise aus, wieder zurückgedreht. Falls Streams ruckeln:
   # hier wieder auf false setzen statt am laufenden System.
   dconf.settings."org/gnome/desktop/interface" = {
     enable-animations = true;

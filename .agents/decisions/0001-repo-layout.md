@@ -39,7 +39,7 @@ modules/options/                                 # Ports (Optionen)
 modules/nixos/
   base/       boot network users nix-settings compatibility
   services/   nginx authelia acme-ddns agenix cockpit sonarqube
-  desktop/    desktop editor gaming remote/{remote-desktop,sunshine,moonlight-web,selkies}
+  desktop/    desktop editor gaming remote/{remote-desktop,sunshine,moonlight-web}
   web/        web-terminal
 modules/home/
   cli/        atuin starship ssh goose heron terminal-browser rclone-kdbx
@@ -64,6 +64,8 @@ Abweichungen vom ersten Entwurf, nach der Umsetzung korrigiert:
   (Eval-Fehler). `web/` bleibt die Achse „im Browser ausgeliefert".
 - **`sunshine`/`moonlight` → `desktop/remote/`** statt `nixos/remote/`: sie sind
   Teil der Desktop-Fähigkeit, nicht ein eigener Bereich.
+- **`selkies` entfernt** (2026-11-30): Modul, Paket und Overlay gelöscht —
+  konnte keine adaptive Auflösung und blieb hinter Sunshine zurück.
 - **Overlays nach Gruppe**, nicht nach Paket: `vscode-insiders`, `remote-desktop`,
   `desktop`, `packages` — `default.nix` faltet sie mit `foldl'`.
 

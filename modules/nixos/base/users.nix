@@ -15,7 +15,7 @@
       # Gruppe "input" (0660) — Gamepads erscheinen dadurch als echte
       # Kernel-Geräte, die Steam/Proton ohne Interposer finden. Genutzt
       # von Sunshines uinput-Input (modules/nixos/desktop/remote/sunshine.nix; das NixOS-
-      # Modul setzt hardware.uinput.enable) und früher von Selkies.
+      # Modul setzt hardware.uinput.enable).
       "input"
     ];
     linger = true;

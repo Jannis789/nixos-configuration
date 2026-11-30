@@ -1,5 +1,5 @@
 # Remote-Desktop-Adapter: Sunshine (virtueller Monitor, Eingabe ueber mutter),
-# Portal-Patch fuer virtuelle Monitore, gdrd-vnc und Selkies (derzeit aus).
+# Portal-Patch fuer virtuelle Monitore und gdrd-vnc.
 { }:
 let
   sunshine-virtual = final: prev: {
@@ -119,9 +119,6 @@ let
   # - native-screenshot-ui-ocr-extended (ocr-to-clipboard): Metadata-Bump plus
   #   Code-Fix aus upstream-PR #23 — GNOME 51 hat St.BoxLayout.vertical
   #   entfernt, daher orientation nutzen, wenn die Property existiert.
-  selkies = final: prev: {
-    selkies = final.callPackage ../packages/selkies.nix { };
-  };
 
 in
 {
@@ -129,6 +126,5 @@ in
     sunshine-virtual
     xdg-desktop-portal-gnome-virtual
     grd-vnc
-    selkies
     ;
 }

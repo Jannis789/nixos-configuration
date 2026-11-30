@@ -75,7 +75,6 @@ entschlüsselt nur auf dem Host) und `nixfmt.yml` (formatiert und committet).
 │   │   │   │   ├── default.nix
 │   │   │   │   ├── moonlight-web.nix
 │   │   │   │   ├── remote-desktop.nix
-│   │   │   │   ├── selkies.nix
 │   │   │   │   └── sunshine.nix
 │   │   │   ├── default.nix
 │   │   │   ├── desktop.nix
@@ -136,7 +135,6 @@ entschlüsselt nur auf dem Host) und `nixfmt.yml` (formatiert und committet).
 │   ├── hanabi.nix
 │   ├── helium.nix
 │   ├── moonlight-web.nix
-│   ├── selkies.nix
 │   └── terminal-browser.nix
 ├── secrets
 │   ├── README.md
@@ -159,7 +157,7 @@ entschlüsselt nur auf dem Host) und `nixfmt.yml` (formatiert und committet).
 | `hosts/<host>/` | `configuration.nix`, `hardware-configuration.nix`, `home.nix` | Policy: *was* die Maschine können soll (Importe + Optionen), keine Implementierung. Ein Ordner pro Host. |
 | `modules/options/` | `options.*`-Deklarationen (Typ, Default, Beschreibung) | Nur Ports: kein `systemd`, kein `programs`, kein `home.file`. Wird von mehr als einem Adapter gelesen. |
 | `modules/nixos/<bereich>/` | NixOS-Module mit `system.*` | Bereich: `base`, `services`, `desktop`, `web`. Neue Datei im `default.nix` des Bereichs eintragen. |
-| `modules/nixos/desktop/remote/` | Remote-Desktop-Adapter | sunshine, moonlight-web, remote-desktop, selkies — alles, was einen entfernten Bildschirm liefert. |
+| `modules/nixos/desktop/remote/` | Remote-Desktop-Adapter | sunshine, moonlight-web, remote-desktop — alles, was einen entfernten Bildschirm liefert. |
 | `modules/home/cli/` | Home-Manager-Module ohne Display | Shell, TUI, Agenten, Sync-Dienste (atuin, starship, ssh, goose, heron, rclone-kdbx). |
 | `modules/home/gui/` | Home-Manager-Module mit Display/GNOME/D-Bus | Theme, Fonts, GNOME-Extensions, VS-Code-Desktop. |
 | `modules/home/common/` | Home-Manager ohne UI-Bezug | `workspace.nix`, `solid-skills.nix`. |

@@ -1,7 +1,7 @@
 # Sunshine + Moonlight — die EINE Streaming-Lösung für diesen Host.
 #
-# Warum Sunshine und nicht Selkies (modules/nixos/desktop/remote/selkies.nix)?
-# Selkies kann zwei der drei Anforderungen nicht erfüllen:
+# Warum Sunshine und kein Browser-Streaming (Selkies, am 2026-11-30 entfernt)?
+# Ein Browser-Client konnte zwei der drei Anforderungen nicht erfüllen:
 #   * adaptive Auflösung: der Portal-Capture hängt an der Host-Auflösung
 #     (3440x1440), Resize-Requests sind auf GNOME ein No-Op;
 #   * das Bild läuft als H.264 über WebSocket/TCP — Head-of-Line-Blocking,
@@ -359,7 +359,6 @@ in
   # --- Anforderung 1: nach Reboot ohne Login nutzbar ---
   # Autologin: der GDM-Greeter ist eine eigene Session und NICHT capturable,
   # deshalb muss die echte Session von selbst hochkommen.
-  # (Identische Werte setzt modules/nixos/desktop/remote/selkies.nix — harmlos, gleicher Wert.)
   #
   # WICHTIG, unverändert gültig (PoC 2026-11-24): NICHT nach dem Autologin
   # sperren. Der Lockscreen läuft im Session-Mode "unlock-dialog" mit
