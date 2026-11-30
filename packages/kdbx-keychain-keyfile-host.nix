@@ -16,17 +16,15 @@
 #   Firefox: wrapper-Option nativeMessagingHosts (hosts/jannis/home.nix)
 #   Chrome:  home.file → ~/.config/google-chrome|chromium/NativeMessagingHosts/
 let
-  host = writers.writePython3Bin "kdbx-keychain-keyfile-host"
-    {
-      flakeIgnore = [
-        "E265"
-        "E501"
-        "W291"
-        "W292"
-        "W293"
-      ];
-    }
-    ./kdbx-keychain-keyfile-host/host.py;
+  host = writers.writePython3Bin "kdbx-keychain-keyfile-host" {
+    flakeIgnore = [
+      "E265"
+      "E501"
+      "W291"
+      "W292"
+      "W293"
+    ];
+  } ./kdbx-keychain-keyfile-host/host.py;
 in
 runCommand "kdbx-keychain-keyfile-host"
   {
@@ -35,29 +33,29 @@ runCommand "kdbx-keychain-keyfile-host"
     passthru.manifestChrome = "share/native-messaging-hosts/chrome/kdbx_keychain_keyfile.json";
   }
   ''
-    mkdir -p $out/bin $out/lib/mozilla/native-messaging-hosts $out/share/native-messaging-hosts/chrome
-    cp ${host}/bin/kdbx-keychain-keyfile-host $out/bin/
+        mkdir -p $out/bin $out/lib/mozilla/native-messaging-hosts $out/share/native-messaging-hosts/chrome
+        cp ${host}/bin/kdbx-keychain-keyfile-host $out/bin/
 
-    # Firefox: KEIN allowed_origins (Schema-Ablehnung → Manifest wird verworfen)
-    cat > $out/lib/mozilla/native-messaging-hosts/kdbx_keychain_keyfile.json <<JSON
-{
-  "name": "kdbx_keychain_keyfile",
-  "description": "liefert das agenix-Keyfile an kdbx-keychain (ADR-010)",
-  "path": "$out/bin/kdbx-keychain-keyfile-host",
-  "type": "stdio",
-  "allowed_extensions": [ "kdbx-keychain@nix-dev.link" ]
-}
-JSON
+        # Firefox: KEIN allowed_origins (Schema-Ablehnung → Manifest wird verworfen)
+        cat > $out/lib/mozilla/native-messaging-hosts/kdbx_keychain_keyfile.json <<JSON
+    {
+      "name": "kdbx_keychain_keyfile",
+      "description": "liefert das agenix-Keyfile an kdbx-keychain (ADR-010)",
+      "path": "$out/bin/kdbx-keychain-keyfile-host",
+      "type": "stdio",
+      "allowed_extensions": [ "kdbx-keychain@nix-dev.link" ]
+    }
+    JSON
 
-    # Chrome: MIT allowed_origins (Chrome braucht sie, allowed_extensions genügt nicht)
-    cat > $out/share/native-messaging-hosts/chrome/kdbx_keychain_keyfile.json <<JSON
-{
-  "name": "kdbx_keychain_keyfile",
-  "description": "liefert das agenix-Keyfile an kdbx-keychain (ADR-010)",
-  "path": "$out/bin/kdbx-keychain-keyfile-host",
-  "type": "stdio",
-  "allowed_extensions": [ "kdbx-keychain@nix-dev.link" ],
-  "allowed_origins": [ "chrome-extension://giaekmmanecjlcpifjmleemimokmeoka/" ]
-}
-JSON
+        # Chrome: MIT allowed_origins (Chrome braucht sie, allowed_extensions genügt nicht)
+        cat > $out/share/native-messaging-hosts/chrome/kdbx_keychain_keyfile.json <<JSON
+    {
+      "name": "kdbx_keychain_keyfile",
+      "description": "liefert das agenix-Keyfile an kdbx-keychain (ADR-010)",
+      "path": "$out/bin/kdbx-keychain-keyfile-host",
+      "type": "stdio",
+      "allowed_extensions": [ "kdbx-keychain@nix-dev.link" ],
+      "allowed_origins": [ "chrome-extension://giaekmmanecjlcpifjmleemimokmeoka/" ]
+    }
+    JSON
   ''

@@ -162,7 +162,7 @@
   "base_path": null,
   "env_vars": null,
   "auth": null,
-  "dynamic_models": false,
+  "dynamic_models": true,
   "skip_canonical_filtering": false,
   "model_doc_link": null,
   "setup_steps": [],

@@ -118,9 +118,6 @@ in
       profiles.default.userSettings = settings;
     };
 
-   
-   
-   
     systemd.user.services.vscode-insiders-web = lib.mkIf cfg.serveWeb.enable {
       Unit = {
         Description = "VS Code Insiders Web-UI (serve-web)";
@@ -130,26 +127,24 @@ in
           [
             "${cfg.package}/bin/code-insiders"
             "serve-web"
-            "--host" "127.0.0.1"
-            "--port" (toString cfg.serveWeb.port)
-            "--server-base-path" cfg.serveWeb.serverBasePath
-            "--server-data-dir" "${config.home.homeDirectory}/.local/share/vscode-insiders-web"
+            "--host"
+            "127.0.0.1"
+            "--port"
+            (toString cfg.serveWeb.port)
+            "--server-base-path"
+            cfg.serveWeb.serverBasePath
+            "--server-data-dir"
+            "${config.home.homeDirectory}/.local/share/vscode-insiders-web"
             "--without-connection-token"
             "--accept-server-license-terms"
             "--disable-telemetry"
           ]
           ++ lib.optionals (cfg.serveWeb.defaultFolder != null) [
-            "--default-folder" cfg.serveWeb.defaultFolder
+            "--default-folder"
+            cfg.serveWeb.defaultFolder
           ]
         );
-       
-       
-       
-       
-       
-       
-       
-       
+
         ExecStartPre = toString ([
           "${pkgs.python3}/bin/python3"
           "${pkgs.writeText "vscode-web-seed.py" ''
@@ -189,12 +184,14 @@ in
           ''}"
         ]);
         Environment = [
-         
-         
-         
-         
+
           "NIX_LD=${pkgs.stdenv.cc.bintools.dynamicLinker}"
-          "NIX_LD_LIBRARY_PATH=${lib.makeLibraryPath [ (pkgs.lib.getLib pkgs.stdenv.cc.cc) pkgs.zlib ]}"
+          "NIX_LD_LIBRARY_PATH=${
+            lib.makeLibraryPath [
+              (pkgs.lib.getLib pkgs.stdenv.cc.cc)
+              pkgs.zlib
+            ]
+          }"
         ];
         Restart = "on-failure";
         RestartSec = 2;

@@ -64,6 +64,16 @@ in
       group = "users";
       mode = "600";
     };
+    # Fine-grained GitHub PAT (read-only Contents, nur Repo nixos-secrets).
+    # Zweck: privater Flake-Input. CI (GitHub Actions) kann age-Secrets
+    # NICHT entschlüsseln — dort braucht build.yml weiterhin das
+    # Repo-Secret NIXOS_SECRETS_TOKEN.
+    nixos-secrets-token = {
+      file = ../../secrets/nixos-secrets-token.age;
+      owner = "jannis";
+      group = "users";
+      mode = "600";
+    };
     # Authelia (Service läuft als authelia-main)
     authelia-jwt = {
       file = ../../secrets/authelia-jwt.age;
@@ -91,7 +101,8 @@ in
 
     cockpit-origin-cert.file = ../../secrets/cockpit-origin-cert.age;
     cockpit-origin-key.file = ../../secrets/cockpit-origin-key.age;
-  } // builtins.listToAttrs [
+  }
+  // builtins.listToAttrs [
     # KeePass-Keyfile (kdbx-export-key.key) — rotiert nie, liegt statisch in agenix.
     # Dotted Name MUSS über listToAttrs: im Literal liest das Modulsystem
     # "a.b" als Verschachtelung. Name = Entschlüsselungsname in /run/agenix.d/N/.

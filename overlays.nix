@@ -23,75 +23,75 @@ let
   sunshine-virtual = final: prev: {
     sunshine = prev.sunshine.overrideAttrs (old: {
       postPatch = (old.postPatch or "") + ''
-        substituteInPlace src/platform/linux/portalgrab.cpp \
-          --replace-fail 'constexpr uint32_t SOURCE_TYPE_MONITOR = 1;' \
-                         'constexpr uint32_t SOURCE_TYPE_MONITOR = 1;
-  constexpr uint32_t SOURCE_TYPE_VIRTUAL = 4;' \
-          --replace-fail 'g_variant_new_uint32(SOURCE_TYPE_MONITOR)' \
-                         'g_variant_new_uint32(SOURCE_TYPE_VIRTUAL)' \
-          --replace-fail 'bool use_screencast_only = !try_remote_desktop_session(loop, &session_path, session_token);' \
-                         'bool use_screencast_only = true; (void) session_token;'
+              substituteInPlace src/platform/linux/portalgrab.cpp \
+                --replace-fail 'constexpr uint32_t SOURCE_TYPE_MONITOR = 1;' \
+                               'constexpr uint32_t SOURCE_TYPE_MONITOR = 1;
+        constexpr uint32_t SOURCE_TYPE_VIRTUAL = 4;' \
+                --replace-fail 'g_variant_new_uint32(SOURCE_TYPE_MONITOR)' \
+                               'g_variant_new_uint32(SOURCE_TYPE_VIRTUAL)' \
+                --replace-fail 'bool use_screencast_only = !try_remote_desktop_session(loop, &session_path, session_token);' \
+                               'bool use_screencast_only = true; (void) session_token;'
 
-        # Kein kombiniertes RemoteDesktop+ScreenCast-Portal-Session mehr
-        # (Zeile darüber): bei einer RemoteDesktop-Session verlangt
-        # xdg-desktop-portal-gnome für Start einen Bestätigungsdialog
-        # ("Fernsteuerung erlauben"). In der headless Session gibt es kein
-        # Display für den Dialog — Start bleibt hängen bzw. liefert
-        # response=2 (cancelled). Reine ScreenCast-Sessions mit
-        # types=VIRTUAL laufen dagegen über den Bypass im Portal-Patch
-        # dialogfrei. Die Portal-RemoteDesktop-Session wird hier auch nicht
-        # gebraucht: Tastatur/Maus gehen über org.gnome.Mutter.RemoteDesktop
-        # direkt in den Compositor (Patch unten).
+              # Kein kombiniertes RemoteDesktop+ScreenCast-Portal-Session mehr
+              # (Zeile darüber): bei einer RemoteDesktop-Session verlangt
+              # xdg-desktop-portal-gnome für Start einen Bestätigungsdialog
+              # ("Fernsteuerung erlauben"). In der headless Session gibt es kein
+              # Display für den Dialog — Start bleibt hängen bzw. liefert
+              # response=2 (cancelled). Reine ScreenCast-Sessions mit
+              # types=VIRTUAL laufen dagegen über den Bypass im Portal-Patch
+              # dialogfrei. Die Portal-RemoteDesktop-Session wird hier auch nicht
+              # gebraucht: Tastatur/Maus gehen über org.gnome.Mutter.RemoteDesktop
+              # direkt in den Compositor (Patch unten).
 
-        # Tastatur/Maus über org.gnome.Mutter.RemoteDesktop in den Compositor
-        # einspeisen, statt kernelweite uinput-Geräte anzulegen (die landen am
-        # physischen Seat und damit am echten Schreibtisch).
-        #
-        # Der Patch verwirft die RemoteDesktop-Session außerdem beim Start
-        # jedes Streams und prüft sie im Betrieb (alle 5 s). Grund: mutter
-        # räumt diese Sessions selbst ab — am 2026-11-25 war die um 08:21
-        # angelegte Session eine Stunde später weg (UnknownMethod am
-        # Objektpfad), und Sunshine schickte jeden Tastendruck weiter an den
-        # toten Pfad. Ergebnis: Bild lief, Eingabe tot, keine Fehlermeldung.
-        # Portal-Capture ohne DMA-BUF: Speicher-Puffer + CPU-Upload.
-        # 2026-11-25, nach drei Reboots belegt:
-        #   * Kaltstart, Angebot "alle Modifier": die Negotiation waehlt
-        #     MemPtr -> Sunshine fuellt keinen DMA-BUF-Descriptor, der
-        #     VAAPI-VRAM-Konverter importiert trotzdem -> EGL_BAD_PARAMETER
-        #     (0x300C, "fourcc=00000000 pitch=0"), jedes Frame verworfen,
-        #     Bild schwarz.
-        #   * Kaltstart, Angebot "nur LINEAR": mutter kann das nicht liefern
-        #     -> "PipeWire stream error 'no more input formats'", der Stream
-        #     startet gar nicht mehr.
-        #   * Warmstart (Dienst neu gestartet, ohne Reboot): DMA-BUF+LINEAR
-        #     funktionierte. Der GPU-Import-Pfad ist also nicht generell
-        #     kaputt, sondern haengt am Zustand des Boots.
-        # Konsequenz: den GPU-Import-Pfad ganz meiden. Sunshine fordert nur
-        # noch MemPtr-Puffer an (use_dmabuf = false) und der Encoder nimmt
-        # den RAM-Konverter (va_ram_t: Textur-Upload aus dem CPU-Puffer -
-        # derselbe Pfad, den x11- und KMS-Backend benutzen). Kostet eine
-        # Speicherkopie pro Frame, ist dafuer unabhaengig von GPU, Modifiern,
-        # Boot-Reihenfolge und Verkabelung.
-        # Rueckbau: diese substituteInPlace-Zeile entfernen.
-        substituteInPlace src/platform/linux/pipewire.cpp \
-          --replace-fail 'bool use_dmabuf = n_dmabuf_infos > 0 &&' \
-                         'bool use_dmabuf = false &&'
+              # Tastatur/Maus über org.gnome.Mutter.RemoteDesktop in den Compositor
+              # einspeisen, statt kernelweite uinput-Geräte anzulegen (die landen am
+              # physischen Seat und damit am echten Schreibtisch).
+              #
+              # Der Patch verwirft die RemoteDesktop-Session außerdem beim Start
+              # jedes Streams und prüft sie im Betrieb (alle 5 s). Grund: mutter
+              # räumt diese Sessions selbst ab — am 2026-11-25 war die um 08:21
+              # angelegte Session eine Stunde später weg (UnknownMethod am
+              # Objektpfad), und Sunshine schickte jeden Tastendruck weiter an den
+              # toten Pfad. Ergebnis: Bild lief, Eingabe tot, keine Fehlermeldung.
+              # Portal-Capture ohne DMA-BUF: Speicher-Puffer + CPU-Upload.
+              # 2026-11-25, nach drei Reboots belegt:
+              #   * Kaltstart, Angebot "alle Modifier": die Negotiation waehlt
+              #     MemPtr -> Sunshine fuellt keinen DMA-BUF-Descriptor, der
+              #     VAAPI-VRAM-Konverter importiert trotzdem -> EGL_BAD_PARAMETER
+              #     (0x300C, "fourcc=00000000 pitch=0"), jedes Frame verworfen,
+              #     Bild schwarz.
+              #   * Kaltstart, Angebot "nur LINEAR": mutter kann das nicht liefern
+              #     -> "PipeWire stream error 'no more input formats'", der Stream
+              #     startet gar nicht mehr.
+              #   * Warmstart (Dienst neu gestartet, ohne Reboot): DMA-BUF+LINEAR
+              #     funktionierte. Der GPU-Import-Pfad ist also nicht generell
+              #     kaputt, sondern haengt am Zustand des Boots.
+              # Konsequenz: den GPU-Import-Pfad ganz meiden. Sunshine fordert nur
+              # noch MemPtr-Puffer an (use_dmabuf = false) und der Encoder nimmt
+              # den RAM-Konverter (va_ram_t: Textur-Upload aus dem CPU-Puffer -
+              # derselbe Pfad, den x11- und KMS-Backend benutzen). Kostet eine
+              # Speicherkopie pro Frame, ist dafuer unabhaengig von GPU, Modifiern,
+              # Boot-Reihenfolge und Verkabelung.
+              # Rueckbau: diese substituteInPlace-Zeile entfernen.
+              substituteInPlace src/platform/linux/pipewire.cpp \
+                --replace-fail 'bool use_dmabuf = n_dmabuf_infos > 0 &&' \
+                               'bool use_dmabuf = false &&'
 
-        # Der Konverter wurde bisher allein danach gewaehlt, ob die GPU
-        # DMA-BUF-Formate ANBIETET (nicht danach, was PipeWire wirklich
-        # liefert). Bei MemPtr-Frames importiert va_vram_t dann ins Leere
-        # (leerer Descriptor). Mit Speicher-Puffern ist der RAM-Pfad richtig.
-        substituteInPlace src/platform/linux/pipewire.cpp \
-          --replace-fail 'return va::make_avcodec_encode_device(width, height, n_dmabuf_infos > 0);' \
-                         'return va::make_avcodec_encode_device(width, height, false);'
+              # Der Konverter wurde bisher allein danach gewaehlt, ob die GPU
+              # DMA-BUF-Formate ANBIETET (nicht danach, was PipeWire wirklich
+              # liefert). Bei MemPtr-Frames importiert va_vram_t dann ins Leere
+              # (leerer Descriptor). Mit Speicher-Puffern ist der RAM-Pfad richtig.
+              substituteInPlace src/platform/linux/pipewire.cpp \
+                --replace-fail 'return va::make_avcodec_encode_device(width, height, n_dmabuf_infos > 0);' \
+                               'return va::make_avcodec_encode_device(width, height, false);'
 
-        # Diagnose: beim Import-Fehler Format/Modifier/Stride mitloggen, sonst
-        # sieht man nur den EGL-Fehlercode und raet.
-        substituteInPlace src/platform/linux/graphics.cpp \
-          --replace-fail 'BOOST_LOG(error) << "Couldn'"'"'t import RGB Image: "sv << util::hex(eglGetError()).to_string_view();' \
-                         'BOOST_LOG(error) << "Couldn'"'"'t import RGB Image: "sv << util::hex(eglGetError()).to_string_view() << " fourcc="sv << util::hex(xrgb.fourcc).to_string_view() << " modifier="sv << util::hex(xrgb.modifier).to_string_view() << " pitch="sv << xrgb.pitches[0] << " offset="sv << xrgb.offsets[0];'
+              # Diagnose: beim Import-Fehler Format/Modifier/Stride mitloggen, sonst
+              # sieht man nur den EGL-Fehlercode und raet.
+              substituteInPlace src/platform/linux/graphics.cpp \
+                --replace-fail 'BOOST_LOG(error) << "Couldn'"'"'t import RGB Image: "sv << util::hex(eglGetError()).to_string_view();' \
+                               'BOOST_LOG(error) << "Couldn'"'"'t import RGB Image: "sv << util::hex(eglGetError()).to_string_view() << " fourcc="sv << util::hex(xrgb.fourcc).to_string_view() << " modifier="sv << util::hex(xrgb.modifier).to_string_view() << " pitch="sv << xrgb.pitches[0] << " offset="sv << xrgb.offsets[0];'
 
-        patch -p1 < ${./packages/patches/sunshine-mutter-input.patch}
+              patch -p1 < ${./packages/patches/sunshine-mutter-input.patch}
       '';
     });
   };
@@ -161,12 +161,14 @@ let
 
   ocr-deu = final: prev: {
     gnomeExtensions = prev.gnomeExtensions // {
-      native-screenshot-ui-ocr-extended = prev.gnomeExtensions.native-screenshot-ui-ocr-extended.overrideAttrs (old: {
-        postPatch = (old.postPatch or "") + ''
-          substituteInPlace ocrProcessor.js \
-            --replace "['tesseract', filePath, 'stdout']" "['tesseract', filePath, 'stdout', '-l', 'deu+eng']"
-        '';
-      });
+      native-screenshot-ui-ocr-extended =
+        prev.gnomeExtensions.native-screenshot-ui-ocr-extended.overrideAttrs
+          (old: {
+            postPatch = (old.postPatch or "") + ''
+              substituteInPlace ocrProcessor.js \
+                --replace "['tesseract', filePath, 'stdout']" "['tesseract', filePath, 'stdout', '-l', 'deu+eng']"
+            '';
+          });
     };
   };
   # gnome-remote-desktop mit VNC-Backend: upstream/nixpkgs bauen GRD seit 47
@@ -205,16 +207,25 @@ let
         '';
       });
 
-      native-screenshot-ui-ocr-extended = prev.gnomeExtensions.native-screenshot-ui-ocr-extended.overrideAttrs (old: {
-        postPatch = (old.postPatch or "") + ''
-          sed -i 's/"50"/"50", "51"/' metadata.json
-          substituteInPlace extension.js --replace-fail "vertical: true," \
-            "...('orientation' in St.BoxLayout.prototype
-                    ? { orientation: Clutter.Orientation.VERTICAL }
-                    : { vertical: true }),"
-        '';
-      });
+      native-screenshot-ui-ocr-extended =
+        prev.gnomeExtensions.native-screenshot-ui-ocr-extended.overrideAttrs
+          (old: {
+            postPatch = (old.postPatch or "") + ''
+              sed -i 's/"50"/"50", "51"/' metadata.json
+              substituteInPlace extension.js --replace-fail "vertical: true," \
+                "...('orientation' in St.BoxLayout.prototype
+                        ? { orientation: Clutter.Orientation.VERTICAL }
+                        : { vertical: true }),"
+            '';
+          });
     };
+  };
+
+  # terminal-browser (zenbu-labs) — gepacktes Upstream-Tarball als Derivat
+  # (Original zenbu-labs/terminal-browser hat keinen Flake; kein Fork,
+  # nur Packaging). Quelle: packages/terminal-browser.nix, v0.15.3.
+  terminal-browser = final: prev: {
+    terminal-browser = final.callPackage ./packages/terminal-browser.nix { };
   };
 in
 {
@@ -230,5 +241,6 @@ in
     selkies
     sunshine-virtual
     xdg-desktop-portal-gnome-virtual
+    terminal-browser
     ;
 }

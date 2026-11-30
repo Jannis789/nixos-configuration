@@ -427,19 +427,6 @@
         "type": "github"
       }
     },
-    "nixos-secrets": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794853387,
-        "narHash": "sha256-mn/uRAxEBIaz/OREqkKBXRti3j4THHBqr5bq63A4kAU=",
-        "path": "/home/jannis/.config/nixos-secrets",
-        "type": "path"
-      },
-      "original": {
-        "path": "/home/jannis/.config/nixos-secrets",
-        "type": "path"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795016832,
@@ -550,22 +537,6 @@
         "type": "github"
       }
     },
-    "nixpkgs_6": {
-      "locked": {
-        "lastModified": 1793540411,
-        "narHash": "sha256-fiPJ88izTVucjeo2EQ3jk4aWmLg03I1D4vxnX2QjEgE=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "0bb2eedc20e4739f29e8045034f2828ad7054f8f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixvim": {
       "inputs": {
         "flake-parts": "flake-parts_3",
@@ -640,12 +611,10 @@
         "heron": "heron",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
-        "nixos-secrets": "nixos-secrets",
         "nixpkgs": "nixpkgs_3",
         "nixvim": "nixvim",
         "solid-skills": "solid-skills",
-        "stylix": "stylix",
-        "terminal-browser": "terminal-browser"
+        "stylix": "stylix"
       }
     },
     "solid-skills": {
@@ -757,21 +726,6 @@
         "ref": "future-26.11",
         "repo": "default",
         "type": "github"
-      }
-    },
-    "terminal-browser": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_6"
-      },
-      "locked": {
-        "lastModified": 1793721602,
-        "narHash": "sha256-bPL09l6uWjTQYMw5urCE/fKoFRtmCO96280jbB8ljok=",
-        "path": "/home/jannis/workspace/terminal-browser",
-        "type": "path"
-      },
-      "original": {
-        "path": "/home/jannis/workspace/terminal-browser",
-        "type": "path"
       }
     },
     "tinted-kitty": {

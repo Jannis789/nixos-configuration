@@ -1,4 +1,9 @@
-{ lib, fetchFromGitHub, buildNpmPackage, glib }:
+{
+  lib,
+  fetchFromGitHub,
+  buildNpmPackage,
+  glib,
+}:
 
 buildNpmPackage {
   pname = "hanabi-extension";

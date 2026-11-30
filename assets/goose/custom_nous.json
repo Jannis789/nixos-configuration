@@ -12,7 +12,7 @@
     }
   ],
   "headers": {
-    "User-Agent": "goose/1.55.0"
+    "User-Agent": "goose/__GOOSE_VERSION__"
   },
   "supports_streaming": true,
   "requires_auth": true,

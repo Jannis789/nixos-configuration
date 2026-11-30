@@ -11,7 +11,12 @@
   # Satzzeichen, keine Umlaute). jannis hat den Wert in seiner User-DB, der
   # überschreibt diesen Default; dort ändert sich also nichts.
   dconf.settings."org/gnome/desktop/input-sources" = {
-    sources = [ (lib.gvariant.mkTuple [ "xkb" "de" ]) ];
+    sources = [
+      (lib.gvariant.mkTuple [
+        "xkb"
+        "de"
+      ])
+    ];
   };
 
   # Animationen an (2026-11-25): 2026-11-24 als PoC für Streaming-Latenz

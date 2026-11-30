@@ -45,13 +45,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    terminal-browser.url = "path:/home/jannis/workspace/terminal-browser";
-
-    nixos-secrets = {
-      url = "path:/home/jannis/.config/nixos-secrets";
-      flake = false;
-    };
-
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -66,7 +59,9 @@
     }@inputs:
     let
       lib = nixpkgs.lib;
-      secrets = import "${inputs.nixos-secrets}/default.nix";
+      # Public-Key-Material aus dem Repo (siehe assets/ssh-keys.nix) — der
+      # ehemalige path:-Input ~/.config/nixos-secrets ist Geschichte.
+      secrets = import ./assets/ssh-keys.nix;
 
       overlays = import ./overlays.nix { };
 
@@ -100,7 +95,7 @@
                 overlays.hanabi
                 overlays.ocr-deu
                 overlays.gnome-51
-                inputs.terminal-browser.overlays.default
+                overlays."terminal-browser"
               ]
               ++ hostOverlays;
 
@@ -125,6 +120,8 @@
         };
     in
     {
+      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
+
       nixosConfigurations.jannis = mkHost {
         system = "x86_64-linux";
         configuration = ./hosts/jannis/configuration.nix;

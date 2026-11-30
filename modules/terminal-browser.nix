@@ -49,36 +49,46 @@ let
     nach dem Schließen des Browsers automatisch fortgesetzt. Steuerung wie
     gewohnt: `terminal-browser ls --all --json` für den browser key, dann
     `terminal-browser action --browser <key> -- snapshot|click|fill|eval`.
+
+    In goose erscheint der Skill im System-Prompt mit Name + description-
+    1-Zeiler; geladen wird er mit `load_skill(name: "terminal-browser")` —
+    `load()` listet nur Recipes/Agents, KEINE Skills.
   '';
 
-  hostDescriptionNote = " IMPORTANT on this NixOS/Ghostty host: agent shells have no TTY, so terminal-browser open (with or without --split) fails with could not work out which ghostty pane you are in - use terminal-browser-split <url> instead, it opens the browser in a NATIVE Ghostty split pane and works from agent shells and SSH sessions (finds the running ghostty via the session bus, starts one on the graphical session if none is running); extra open options are passed through, e.g. terminal-browser-split localhost:8080 --ssh user@host";
-
-  gooseDescriptionNote = " In goose: load this skill with load_skill(name: terminal-browser) - the load() tool lists recipes and agents, NOT skills.";
+  # Kurzer Host-Anhang für die description — die Langversion (Agent-TTY-
+  # Falle, SSH, Lade-Hinweis) lebt im Skill-Body (skillSplitNote).
+  hostDescriptionLine = " IMPORTANT on this NixOS/Ghostty host: use terminal-browser-split <url> instead of open — native Ghostty split, works from agent shells and SSH sessions (details in the body below).";
 
   patchedSkill =
-    {
-      variant,
-      goose ? false,
-    }:
-    let
-      descSuffix = hostDescriptionNote + lib.optionalString goose gooseDescriptionNote;
-      drvName = "terminal-browser-skill-${variant}-${if goose then "goose" else "std"}-patched";
-    in
-    pkgs.runCommand drvName { } ''
+    { variant }:
+    pkgs.runCommand "terminal-browser-skill-${variant}-patched" { } ''
       mkdir -p "$out"
       cp -r "${cfg.package}/lib/terminal-browser/skills/${variant}/terminal-browser"/. "$out/"
       chmod -R u+w "$out"
 
-      # 1) Host-Note direkt nach dem Frontmatter (zweite ---Zeile) einfügen.
+      # 1) description als YAML-Folded-Block-Skalar neu schreiben: Der
+      #    Upstream-Plain-Scalar verträgt die Host-Hinweise nicht — Kolons
+      #    wie "host: agent shells" / "goose: load" brechen das Frontmatter
+      #    und goose verwirft den Skill STILL (gemessen 1.55.0: load_skill
+      #    meldete "not found", obwohl ~/.agents/skills/terminal-browser
+      #    existierte und solid aus demselben Verzeichnis geladen wurde).
+      #    Ein Block-Skalar (>-) ist gegen beliebigen Text immun.
+      awk -v tail="${hostDescriptionLine}" '
+        /^description: / {
+          sub(/^description: */, "")
+          print "description: >-"
+          print "  " $0 tail
+          next
+        }
+        { print }
+      ' "$out/SKILL.md" > "$out/SKILL.md.new" && mv "$out/SKILL.md.new" "$out/SKILL.md"
+
+      # 2) Lang-Note (Split, Agent-TTY, SSH, goose-Lade-Hinweis) direkt nach
+      #    dem Frontmatter einfügen.
       awk -v note="$(cat ${skillSplitNote})" '
         { print }
         $0 == "---" { c++; if (c == 2 && !done) { print ""; print note; done = 1 } }
       ' "$out/SKILL.md" > "$out/SKILL.md.new" && mv "$out/SKILL.md.new" "$out/SKILL.md"
-
-      # 2) Description (immer sichtbar) um die Host-Fakten ergänzen — bleibt
-      #    eine Zeile. sed-Delimiter |, da / und & im Text auftauchen können;
-      #    descSuffix enthält beides nicht.
-      sed -i "s|^description: \(.*\)$|description: \1${descSuffix}|" "$out/SKILL.md"
     '';
 in
 {
@@ -361,10 +371,7 @@ in
         {
           # goose liest den generischen Ort ~/.agents/skills — bekommt als
           # einzige Kopie den goose-Ladehinweis in der description.
-          ".agents/skills/terminal-browser".source = patchedSkill {
-            variant = "default";
-            goose = true;
-          };
+          ".agents/skills/terminal-browser".source = patchedSkill { variant = "default"; };
 
           ".local/share/gnome-shell/extensions/window-calls@domandoman.xyz".source =
             "${pkgs.gnomeExtensions.window-calls}/share/gnome-shell/extensions/window-calls@domandoman.xyz";

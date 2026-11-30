@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terminal · jannis.nix-dev.link</title>
+  <link rel="stylesheet" href="vendor/xterm.css">
+  <link rel="stylesheet" href="vendor/webterm/webterm.css">
+  <style>
+    /* JetBrainsMono Nerd Font als Webfont aus dem Store (nginx) — webterm
+       lädt sie zusätzlich über die FontFace-API VOR der Cell-Messung. */
+    @font-face {
+      font-family: "JetBrainsMono Nerd Font";
+      src: local("JetBrainsMono Nerd Font"),
+           url("fonts/JetBrainsMonoNerdFont-Regular.ttf") format("truetype");
+      font-weight: normal;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "JetBrainsMono Nerd Font";
+      src: local("JetBrainsMono Nerd Font"),
+           url("fonts/JetBrainsMonoNerdFont-Bold.ttf") format("truetype");
+      font-weight: bold;
+      font-style: normal;
+      font-display: block;
+    }
+
+    :root {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --danger: #f85149;
+      --ok: #3fb950;
+      --warn: #d29922;
+      --tabbar-h: 44px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #tabbar {
+      height: var(--tabbar-h);
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      padding: 0 .6rem;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    #tabs { display: flex; align-items: center; gap: .4rem; overflow-x: auto; scrollbar-width: none; }
+    #tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .3rem .75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: .82rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color .12s ease, border-color .12s ease, background .12s ease;
+    }
+    .tab:hover { color: var(--text); border-color: var(--muted); }
+    .tab.active { color: var(--text); border-color: var(--accent); background: rgba(88, 166, 255, .1); }
+    .tab .label { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; }
+    .tab .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); flex: none; }
+    .tab .dot.on { background: var(--ok); }
+    .tab .dot.busy { background: var(--warn); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    .tab .close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.15rem;
+      height: 1.15rem;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: .8rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .tab .close:hover { background: rgba(248, 81, 73, .18); color: var(--danger); }
+    .tab input.rename {
+      width: 12ch;
+      background: var(--bg);
+      border: 1px solid var(--accent);
+      border-radius: 5px;
+      color: var(--text);
+      font: inherit;
+      padding: 0 .3rem;
+      outline: none;
+    }
+    #new-tab {
+      flex: none;
+      width: 1.7rem;
+      height: 1.7rem;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    #new-tab:hover { color: var(--accent); border-color: var(--accent); }
+    #status {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      color: var(--muted);
+      font-size: .75rem;
+      padding-right: .35rem;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    #status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: none; }
+    #status.connected .dot { background: var(--ok); }
+    #status.disconnected .dot { background: var(--danger); }
+    #status.connected { color: var(--ok); }
+    #status.disconnected { color: var(--danger); }
+
+    #terminal { flex: 1; min-height: 0; padding: .4rem .55rem; position: relative; }
+    .term-pane { width: 100%; height: 100%; display: block; }
+    .term-pane .xterm { height: 100%; }
+    #hint { color: var(--muted); font-size: .85rem; padding: 1.2rem; }
+    kbd {
+      font-family: ui-monospace, monospace;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: .05rem .3rem;
+      font-size: .75rem;
+    }
+  </style>
+</head>
+<body>
+  <header id="tabbar">
+    <div id="tabs"></div>
+    <button id="new-tab" title="Neuer Tab (Alt+t)">+</button>
+    <div id="status"><span class="dot"></span><span id="status-text">Verbinde…</span></div>
+  </header>
+  <main id="terminal">
+    <div id="hint">Noch kein Tab — lege mit <kbd>+</kbd> eins an.
+      Shortcuts: <kbd>Alt+t</kbd> neu · <kbd>Alt+w</kbd> schließen · <kbd>Alt+1…9</kbd> wechseln · <kbd>Alt+←/→</kbd> blättern · Doppelklick auf Tab: umbenennen · Kitty-Grafik: <kbd>kitten icat / chafa</kbd></div>
+  </main>
+
+  <!-- webterm-Standalone (IIFE): definiert das Global `WebTerm` und bündelt
+       xterm.js 6.1.0-beta (DOM-Renderer), addon-fit, unicode-graphemes,
+       Kitty-Graphics-Overlay und Transports — keine Import-Map nötig. -->
+  <script src="vendor/webterm/webterm.standalone.global.js"></script>
+  <script type="module">
+    const { WebTerm } = window.WebTerm;
+
+    // Globale Fehler-Oberfläche: Nie still bei "Verbinde…" hängen — jede
+    // unbehandelte Exception landet im Status und im Terminal.
+    const statusEl0 = document.getElementById('status');
+    const statusText0 = document.getElementById('status-text');
+    window.addEventListener('error', (e) => {
+      statusEl0.className = 'disconnected';
+      statusText0.textContent = 'JS-Fehler';
+      console.error('web-term UI:', e.error || e.message);
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      statusEl0.className = 'disconnected';
+      statusText0.textContent = 'Fehler: ' + String(e.reason && e.reason.message || e.reason).slice(0, 60);
+      console.error('web-term UI (promise):', e.reason);
+    });
+
+    const tabsEl = document.getElementById('tabs');
+    const statusEl = document.getElementById('status');
+    const statusText = document.getElementById('status-text');
+    const container = document.getElementById('terminal');
+    const hint = document.getElementById('hint');
+    const encoder = new TextEncoder();
+
+    // ------------------------------------------------------------------
+    // Konfiguration
+    // ------------------------------------------------------------------
+    const FONT = '"JetBrainsMono Nerd Font", "JetBrains Mono", "FiraCode Nerd Font", ui-monospace, monospace';
+    const THEME = {
+      background: '#0d1117',
+      foreground: '#e6edf3',
+      cursor: '#58a6ff',
+      cursorAccent: '#0d1117',
+      selectionBackground: '#264f78',
+      black: '#484f58', red: '#ff7b72', green: '#3fb950', yellow: '#d29922',
+      blue: '#58a6ff', magenta: '#bc8cff', cyan: '#39c5cf', white: '#b1bac4',
+      brightBlack: '#6e7681', brightRed: '#ffa198', brightGreen: '#4ec994',
+      brightYellow: '#e3b341', brightBlue: '#79c0ff', brightMagenta: '#d2a8ff',
+      brightCyan: '#67e8f9', brightWhite: '#f0f6fc',
+    };
+
+    // ------------------------------------------------------------------
+    // State — ein Pane (WebTerm) pro Tab, faul erzeugt; WS nur am aktiven
+    // Pane. Tab-Wechsel detachiert nur: die tmux-Session läuft weiter, das
+    // Pane-DOM bleibt erhalten, tmux macht beim Re-Attach einen Full-Redraw.
+    // Kitty-Graphics kommt als DOM-Canvas-Overlay über das Text-Grid
+    // (webterm), der Text selbst bleibt echter DOM-Text (renderer: dom).
+    // ------------------------------------------------------------------
+    let tabs = [];
+    const panes = new Map();   // id → { wt, el, ws, gen, detach }
+    let activeId = null;
+    let heart = null;
+
+    const setStatus = (cls, text) => { statusEl.className = cls; statusText.textContent = text; };
+    const tabOf = (id) => tabs.find((t) => t.id === id);
+    const activePane = () => (activeId ? panes.get(activeId) : null);
+
+    const baseUrl = new URL('.', location.href);
+    const wsUrl = (params) => {
+      const u = new URL('ws', baseUrl);
+      u.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      u.search = new URLSearchParams(params).toString();
+      return u.toString();
+    };
+    const api = async (path, opts) => {
+      const r = await fetch(path, { cache: 'no-store', ...opts });
+      const body = await r.json().catch(() => null);
+      return { ok: r.ok, status: r.status, body };
+    };
+
+    // ------------------------------------------------------------------
+    // Server-Tabliste
+    // ------------------------------------------------------------------
+    async function loadTabs() {
+      const r = await api('api/tabs');
+      tabs = (r.ok && Array.isArray(r.body)) ? r.body : [];
+      for (const id of [...panes.keys()]) {
+        if (id !== activeId && !tabs.some((t) => t.id === id)) disposePane(id);
+      }
+      if (tabs.length === 0 && activeId === null) hint.style.display = '';
+      else hint.style.display = 'none';
+      renderTabs();
+      return tabs;
+    }
+
+    function renderTabs() {
+      tabsEl.textContent = '';
+      tabs.forEach((t, i) => {
+        const p = panes.get(t.id);
+        const el = document.createElement('div');
+        el.className = 'tab' + (t.id === activeId ? ' active' : '');
+        el.title = `${t.name} — Alt+${i + 1} · Doppelklick: umbenennen`;
+
+        const dot = document.createElement('span');
+        dot.className = 'dot' + (p && p.ws ? (p.ws.readyState === 1 ? ' on' : ' busy') : '');
+        el.appendChild(dot);
+
+        const label = document.createElement('span');
+        label.className = 'label';
+        label.textContent = t.name;
+        el.appendChild(label);
+
+        const close = document.createElement('button');
+        close.className = 'close';
+        close.textContent = '✕';
+        close.title = 'Tab schließen (Sitzung beenden)';
+        close.addEventListener('click', (e) => { e.stopPropagation(); closeTab(t.id); });
+        el.appendChild(close);
+
+        el.addEventListener('click', () => activate(t.id));
+        el.addEventListener('dblclick', () => startRename(el, t));
+        tabsEl.appendChild(el);
+      });
+    }
+
+    function startRename(tabEl, tab) {
+      const input = document.createElement('input');
+      input.className = 'rename';
+      input.value = tab.name;
+      input.maxLength = 40;
+      tabEl.replaceChildren(input);
+      input.focus();
+      input.select();
+      let done = false;
+      const commit = async () => {
+        if (done) return;
+        done = true;
+        const name = input.value.trim();
+        if (name && name !== tab.name) {
+          await api('api/tabs/' + tab.id, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name }),
+          });
+          await loadTabs();
+        } else renderTabs();
+      };
+      input.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') commit();
+        else if (e.key === 'Escape') { done = true; renderTabs(); }
+      });
+      input.addEventListener('blur', commit);
+    }
+
+    // ------------------------------------------------------------------
+    // Panes — WebTerm (xterm.js DOM-Renderer + Kitty-Graphics-Overlay)
+    // ------------------------------------------------------------------
+    async function ensurePane(tab) {
+      let p = panes.get(tab.id);
+      if (p) return p;
+      const el = document.createElement('div');
+      el.className = 'term-pane';
+      // SICHTBAR anlegen: xterm/webterm messen die Zellbox beim open() —
+      // ein display:none-Pane liefert 0×0 und der erste Fit rennt ins Leere.
+      el.style.display = '';
+      container.appendChild(el);
+
+      const wt = new WebTerm({
+        fontFamily: FONT,
+        fontSize: 14,
+        // FontFace-API-Load vor der Cell-Messung (webterm wartet selbst).
+        fonts: [
+          { source: 'url("fonts/JetBrainsMonoNerdFont-Regular.ttf")' },
+          { source: 'url("fonts/JetBrainsMonoNerdFont-Bold.ttf")', weight: 'bold' },
+        ],
+        theme: THEME,
+        appearance: 'dark',
+        cursorBlink: true,
+        scrollback: 10000,
+        fit: { debounceMs: 50 },
+        renderer: { prefer: 'dom' },
+        graphics: { kitty: true },
+        unicode: { provider: 'graphemes' },
+      });
+
+      wt.on('title', (t) => {
+        if (activeId === tab.id && t) document.title = `${t} · Terminal · jannis.nix-dev.link`;
+      });
+      wt.on('resize', ({ cols, rows }) => {
+        if (p && p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify({ type: 'resize', cols, rows }));
+      });
+
+      await wt.open(el);
+      p = { wt, el, ws: null, gen: 0, detach: null };
+      panes.set(tab.id, p);
+      hint.style.display = 'none';
+      return p;
+    }
+
+    function disposePane(id) {
+      const p = panes.get(id);
+      if (!p) return;
+      p.gen++;
+      p.detach?.();
+      if (p.ws) { try { p.ws.close(); } catch (e) { /* egal */ } p.ws = null; }
+      clearInterval(heart);
+      try { p.wt.dispose(); } catch (e) { /* egal */ }
+      p.el.remove();
+      panes.delete(id);
+    }
+
+    // ------------------------------------------------------------------
+    // Transport — WS mit Server-Heartbeat; Pong-JSON wird gefiltert, bevor
+    // es in den Emulator läuft. Sauberer Close (1000) = Session-Ende.
+    // ------------------------------------------------------------------
+    async function attachWs(id) {
+      const p = panes.get(id);
+      if (!p) return;
+      const gen = ++p.gen;
+      p.detach?.();
+      p.detach = null;
+      if (p.ws) { try { p.ws.close(); } catch (e) { /* egal */ } p.ws = null; }
+
+      setStatus('', 'Verbinde…');
+      let token;
+      try {
+        const r = await fetch('api/token', { cache: 'no-store' });
+        token = (await r.json()).token;
+        if (!r.ok || typeof token !== 'string' || !token) throw new Error('HTTP ' + r.status);
+      } catch (e) {
+        setStatus('disconnected', 'Token-Fehler');
+        p.wt.write(`\r\n\x1b[31mToken-Fehler (${e.message || 'kein Token'}) — nicht eingeloggt? Reconnect in 3s…\x1b[0m\r\n`);
+        setTimeout(() => { if (panes.get(id) === p && p.gen === gen) attachWs(id); }, 3000);
+        return;
+      }
+
+      let ws;
+      const transport = {
+        start: (sink) =>
+          new Promise((resolve, reject) => {
+            ws = new WebSocket(wsUrl({ token, tab: id, cols: p.wt.xterm.cols, rows: p.wt.xterm.rows }));
+            ws.binaryType = 'arraybuffer';
+            p.ws = ws;
+            ws.onopen = () => {
+              if (p.gen !== gen) { ws.close(); reject(new Error('stale')); return; }
+              setStatus('connected', 'Verbunden — ' + tabOf(id).name);
+              clearInterval(heart);
+              heart = setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"ping"}'); }, 25000);
+              // Größe direkt nach dem Open melden: Resize-Events, die vor dem
+              // WS-Open gefeuert haben, wären sonst verloren (tmux-Fenster
+              // bliebe auf der Spawn-Größe, bis zufällig ein Resize kommt).
+              ws.send(JSON.stringify({ type: 'resize', cols: p.wt.xterm.cols, rows: p.wt.xterm.rows }));
+              renderTabs();
+              resolve();
+            };
+            ws.onmessage = (ev) => {
+              if (p.gen !== gen) return;
+              if (typeof ev.data === 'string') {
+                if (ev.data === '{"type":"pong"}') return;
+                sink.data(encoder.encode(ev.data));
+              } else {
+                sink.data(new Uint8Array(ev.data));
+              }
+            };
+            ws.onclose = (ev) => {
+              if (p.gen !== gen) return;
+              p.ws = null;
+              clearInterval(heart);
+              const clean = ev.code === 1000;
+              sink.closed(clean ? undefined : new Error('ws ' + ev.code));
+              if (clean) {
+                setStatus('disconnected', 'Sitzung beendet');
+                sessionEnded(id);
+              } else {
+                setStatus('disconnected', 'Getrennt');
+                p.wt.write('\r\n\x1b[31mVerbindung getrennt — Reconnect in 2s…\x1b[0m\r\n');
+                setTimeout(() => { if (panes.get(id) === p && p.gen === gen) attachWs(id); }, 2000);
+              }
+              renderTabs();
+            };
+            ws.onerror = () => {
+              if (p.gen === gen && ws.readyState === 0) reject(new Error('ws error'));
+            };
+          }),
+        send: (bytes) => { if (ws && ws.readyState === 1) ws.send(bytes); },
+        close: () => { clearInterval(heart); if (ws && ws.readyState <= 1) ws.close(); },
+      };
+
+      p.detach = p.wt.attach(transport);
+    }
+
+    async function sessionEnded(id) {
+      disposePane(id);
+      await loadTabs();
+      if (activeId === id) {
+        activeId = null;
+        const next = tabs[tabs.length - 1];
+        if (next) activate(next.id);
+        else setStatus('disconnected', 'Kein Tab — + drücken');
+      }
+    }
+
+    async function activate(id) {
+      const tab = tabOf(id);
+      if (!tab) return;
+      if (activeId === id) {
+        const p = panes.get(id);
+        if (p && p.ws && p.ws.readyState === 1) { p.wt.xterm.focus(); return; }
+      }
+      // Alten WS lösen — detach only, tmux-Session läuft weiter.
+      if (activeId && activeId !== id) {
+        const old = panes.get(activeId);
+        if (old) {
+          old.gen++;
+          old.detach?.();
+          old.detach = null;
+          if (old.ws) { try { old.ws.close(); } catch (e) { /* egal */ } old.ws = null; }
+          clearInterval(heart);
+        }
+      }
+      activeId = id;
+      sessionStorage.setItem('webterm.active', id);
+      // Andere Panes VOR dem Erzeugen verstecken, damit das neue Pane die
+      // volle Fläche bekommt und webterm die richtige Zellbox misst.
+      for (const [pid, pane] of panes) if (pid !== id) pane.el.style.display = 'none';
+      const p = await ensurePane(tab);
+      if (activeId !== id) return; // während des Öffnen weggesteckt
+      p.el.style.display = '';
+      renderTabs();
+      attachWs(id);
+      p.wt.xterm.focus();
+    }
+
+    // ------------------------------------------------------------------
+    // Aktionen
+    // ------------------------------------------------------------------
+    async function newTab() {
+      const p = activePane();
+      const body = { name: 'shell' };
+      if (p) { body.cols = p.wt.xterm.cols; body.rows = p.wt.xterm.rows; }
+      const r = await api('api/tabs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!r.ok || !r.body || !r.body.id) {
+        setStatus('disconnected', 'Anlegen fehlgeschlagen: ' + ((r.body && r.body.error) || r.status));
+        return;
+      }
+      await loadTabs();
+      activate(r.body.id);
+    }
+
+    async function closeTab(id) {
+      const wasActive = id === activeId;
+      await api('api/tabs/' + id, { method: 'DELETE' });
+      disposePane(id); // der ws-1000-Handler ist damit entwaffnet (pane weg)
+      await loadTabs();
+      if (wasActive && activeId === id) {
+        activeId = null;
+        const next = tabs[tabs.length - 1];
+        if (next) activate(next.id);
+        else setStatus('disconnected', 'Kein Tab — + drücken');
+      } else renderTabs();
+    }
+
+    // ------------------------------------------------------------------
+    // Shortcuts
+    // ------------------------------------------------------------------
+    window.addEventListener('keydown', (e) => {
+      if (!e.altKey) return;
+      if (e.code === 'KeyT') { e.preventDefault(); newTab(); return; }
+      if (e.code === 'KeyW') { e.preventDefault(); if (activeId) closeTab(activeId); return; }
+      if (e.code === 'ArrowRight') { e.preventDefault(); cycle(1); return; }
+      if (e.code === 'ArrowLeft') { e.preventDefault(); cycle(-1); return; }
+      if (e.code.startsWith('Digit')) {
+        const n = Number.parseInt(e.code.slice(5), 10);
+        if (n >= 1 && n <= 9 && tabs[n - 1]) { e.preventDefault(); activate(tabs[n - 1].id); }
+      }
+    });
+    function cycle(dir) {
+      if (tabs.length < 2) return;
+      const i = tabs.findIndex((t) => t.id === activeId);
+      const next = tabs[(i + dir + tabs.length) % tabs.length];
+      if (next) activate(next.id);
+    }
+
+    document.getElementById('new-tab').addEventListener('click', newTab);
+
+    // ------------------------------------------------------------------
+    // Boot
+    // ------------------------------------------------------------------
+    (async function boot() {
+      await loadTabs();
+      const remembered = sessionStorage.getItem('webterm.active');
+      const target = tabOf(remembered) || tabs[tabs.length - 1];
+      if (target) activate(target.id);
+      else { setStatus('disconnected', 'Kein Tab — + drücken'); renderTabs(); }
+      // Tab-Liste periodisch synchronisieren (Sessions können von woanders
+      // entstehen/beendet werden).
+      setInterval(loadTabs, 30000);
+    })();
+  </script>
+</body>
+</html>

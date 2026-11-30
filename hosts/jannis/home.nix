@@ -26,7 +26,7 @@ let
     hash = "sha256-6lsjfOO2J408kvRsq+6ERKh32hYAbx2S5FYkevOKygw=";
   };
 
-  firefox-dev-edition = pkgs.firefox-devedition-bin.override {
+  firefox-dev-edition = pkgs.firefox-devedition.override {
     extraPrefs = ''
       pref("xpinstall.signatures.required", false);
     '';
@@ -35,8 +35,7 @@ let
       ExtensionSettings = {
         "kdbx-keychain@nix-dev.link" = {
           installation_mode = "force_installed";
-          install_url =
-            "file://${config.home.homeDirectory}/workspace/kdbx-keychain-extension/packages/extension/dist/firefox/kdbx-keychain-dev.xpi";
+          install_url = "file://${config.home.homeDirectory}/workspace/kdbx-keychain-extension/packages/extension/dist/firefox/kdbx-keychain-dev.xpi";
         };
       };
     };
@@ -253,6 +252,9 @@ in
     firefox-dev
     ghostty
     fastfetch
+    ffmpeg
+    wl-clipboard
+    btop
   ];
 
   # API-Keys kommen aus dem age-Secret "api-keys-env" und werden in

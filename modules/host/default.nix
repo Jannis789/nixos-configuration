@@ -15,6 +15,7 @@
     ./cockpit.nix
     ./authelia.nix
     ./nginx.nix
+    ./web-terminal.nix
     ./acme-ddns.nix
     ./agenix.nix
     ./compatibility.nix

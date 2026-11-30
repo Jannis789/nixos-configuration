@@ -1,0 +1,10 @@
+# Formatter-Konfiguration für treefmt — genutzt vom CI-Workflow
+# (.github/workflows/nixfmt.yml). `nix fmt` lokal nutzt stattdessen den
+# nixpkgs-nixfmt-tree-Wrapper (Flake-Output `formatter`) mit identischer
+# Konfiguration; der Wrapper pinnt seine Config via --config-file, daher
+# kein Konflikt.
+on-unmatched = "info"
+
+[formatter.nixfmt]
+command = "nixfmt"
+includes = ["*.nix"]

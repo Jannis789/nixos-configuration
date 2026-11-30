@@ -81,7 +81,10 @@ stdenv.mkDerivation {
     desktopName = "Helium";
     genericName = "Web Browser";
     comment = "Access the Internet";
-    categories = [ "Network" "WebBrowser" ];
+    categories = [
+      "Network"
+      "WebBrowser"
+    ];
     mimeTypes = [
       "text/html"
       "text/xml"

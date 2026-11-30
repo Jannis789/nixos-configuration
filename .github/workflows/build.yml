@@ -1,0 +1,72 @@
+name: build (eval + dry-run)
+
+# Verifiziert, dass die komplette Host-Konfiguration evaluates und der
+# Build-Plan konsistent ist — OHNE zu bauen. Ein voller Build ist in CI
+# nicht moeglich/nicht sinnvoll: agenix-Secrets entschluesselt nur der
+# Host-Key beim Aktivieren, und die Closure ist mehrstufig gigabyte-
+# gross. Eval + Dry-Run fangen trotzdem jede Eval-/Assert-Fehlerklasse
+# vor dem naechsten `nixos-rebuild switch` ab.
+#
+# SSH-Modus (fuer spaetere git+ssh://-Inputs): ist das Repo-Secret
+# CI_SSH_KEY gesetzt (privater SSH-Key mit Lesezugriff auf die
+# betreffenden Repos), startet der Workflow einen ssh-agent — Nix holt
+# git+ssh://-Inputs dann darueber. Ohne Secret laeuft alles anonym
+# weiter (alle heutigen Inputs sind oeffentlich).
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+
+      # Gated: ohne Secret tut dieser Step nichts — der Run bleibt anonym
+      # (alle heutigen Inputs sind oeffentlich).
+      - name: Setup SSH (fuer git+ssh://-Inputs)
+        env:
+          CI_SSH_KEY: ${{ secrets.CI_SSH_KEY }}
+        run: |
+          if [ -z "$CI_SSH_KEY" ]; then
+            echo "CI_SSH_KEY nicht gesetzt — SSH-Fetch deaktiviert (anonymer Modus)."
+            exit 0
+          fi
+          install -m 600 /dev/null /tmp/ci_ssh_key
+          printf '%s\n' "$CI_SSH_KEY" > /tmp/ci_ssh_key
+          eval "$(ssh-agent -a /tmp/agent.sock)" > /dev/null
+          ssh-add /tmp/ci_ssh_key
+          rm -f /tmp/ci_ssh_key
+          mkdir -p ~/.ssh
+          # GitHub-Host-Keys hart gepinnt (live verifiziert, kein TOFU)
+          cat >> ~/.ssh/known_hosts <<'EOF'
+github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
+EOF
+          # Agent-Sockel fuer die nachfolgenden Steps persistieren
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v32.1.0
+        with:
+          # Optional; leer = GITHUB_TOKEN-Fallback (alle heutigen Inputs oeffentlich)
+          github_access_token: ${{ secrets.GH_PAT_NIXOS_SECRETS }}
+
+      # Erzwingt die komplette Evaluation (Module, Overrides, Key-Material)
+      - name: Evaluate system configuration
+        run: |
+          drv=$(nix eval --raw .#nixosConfigurations.jannis.config.system.build.toplevel.drvPath)
+          echo "Erfolgreich: $drv"
+
+      # Prueft den Build-Plan: was waere zu bauen, was kommt aus dem Cache?
+      - name: Dry-run build plan
+        run: nix build --dry-run .#nixosConfigurations.jannis.config.system.build.toplevel
