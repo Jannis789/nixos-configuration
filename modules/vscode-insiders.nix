@@ -154,8 +154,14 @@ in
             ext = D + "/extensions"
             os.makedirs(ext, exist_ok=True)
             os.makedirs(D + "/data/User", exist_ok=True)
+            os.makedirs(D + "/data/Machine", exist_ok=True)
             settings = json.loads(${builtins.toJSON (builtins.toJSON settings)})
+            # Achtung: Der Browser-Client haelt User-Settings lokal (wie Remote-SSH) —
+            # data/User/settings.json wird von serve-web ignoriert (verifiziert 2026-11-30).
+            # Machine-Settings kommen dagegen vom Server und greifen im Web-Client,
+            # auch fuer WINDOW-scoped Keys wie workbench.colorTheme.
             open(D + "/data/User/settings.json", "w").write(json.dumps(settings))
+            open(D + "/data/Machine/settings.json", "w").write(json.dumps(settings))
             entries = json.load(open(home + "/.vscode-insiders/extensions/extensions.json"))
             for l in glob.glob(ext + "/*"):
                 if os.path.islink(l):
