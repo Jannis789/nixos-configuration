@@ -4,6 +4,7 @@
     ./gnome
     ./theme.nix
     ./font.nix
+    ./ghostty.nix
     ./vscode-insiders.nix
   ];
 }
