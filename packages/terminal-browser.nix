@@ -4,6 +4,7 @@
   fetchurl,
   makeWrapper,
   patchelf,
+  tmux,
   alsa-lib,
   atk,
   at-spi2-core,
@@ -101,12 +102,28 @@ stdenv.mkDerivation {
         "$out/lib/terminal-browser/$f" 2>/dev/null || true
     done
 
+    # RPATH statt LD_LIBRARY_PATH: Der CLI startet Split-Panes über den
+    # INNEREN bin/terminal-browser (clientLaunchCommand) — ohne die
+    # LD_LIBRARY_PATH-Kette des /out/bin-Wrappers, mit der nackten Env des
+    # tmux-Servers. Ohne RPATH crasht pixel dort sofort mit
+    # "libglib-2.0.so.0: cannot open shared object file" (Status 127), der
+    # Split-Pane verschwindet und `open` endet mit
+    # "browser did not register within 20s (is the split open?)". Gleiche
+    # Problematik beim Daemon (spawnDaemon erbt nur die CLI-Env).
+    # $ORIGIN zuerst: gebündelte libffmpeg/libvulkan/libvk_swiftshader
+    # müssen die Store-Libs schlagen.
+    for f in electron/pixel electron/chrome_crashpad_handler electron/chrome-sandbox agent-browser/bin/agent-browser; do
+      patchelf --set-rpath "$out/lib/terminal-browser/electron:\$ORIGIN:${lib.makeLibraryPath runtimeLibs}:${stdenv.cc.cc.lib}/lib" \
+        "$out/lib/terminal-browser/$f" 2>/dev/null || true
+    done
+
     # Chromium-SUID-Sandbox-Helper (siehe security.wrappers, falls gewünscht)
     chmod 4755 $out/lib/terminal-browser/electron/chrome-sandbox || true
 
     mkdir -p $out/bin
     makeWrapper $out/lib/terminal-browser/bin/terminal-browser $out/bin/terminal-browser \
-      --prefix LD_LIBRARY_PATH : "$out/lib/terminal-browser/electron:${lib.makeLibraryPath runtimeLibs}"
+      --prefix LD_LIBRARY_PATH : "$out/lib/terminal-browser/electron:${lib.makeLibraryPath runtimeLibs}" \
+      --prefix PATH : "${lib.makeBinPath [ tmux ]}"
 
     runHook postInstall
   '';

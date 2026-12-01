@@ -238,7 +238,7 @@ in
 
   home.packages = with pkgs; [
     firefox-dev
-    ghostty
+    # ghostty: jetzt via programs.ghostty (modules/home/gui/ghostty.nix)
     fastfetch
     ffmpeg
     wl-clipboard

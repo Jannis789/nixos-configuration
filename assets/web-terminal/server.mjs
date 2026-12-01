@@ -132,14 +132,34 @@ async function listTabs() {
   return tabs;
 }
 
-async function createTab(name, cols, rows) {
+async function createTab(name, cols, rows, command) {
   const tabs = await listTabs();
   if (tabs.length >= MAX_TABS) return { error: `maximal ${MAX_TABS} Tabs` };
+  if (command && (/[\x00-\x1f\x7f]/.test(command) || command.length > 500)) {
+    return { error: 'command: 1–500 Zeichen ohne Steuerzeichen' };
+  }
   const id = randomBytes(4).toString('base64url').toLowerCase().replace(/[^a-z0-9]/g, '').padEnd(6, '0').slice(0, 6);
   const clean = TAB_NAME_RE.test(name) ? name : 'shell';
   const args = ['new-session', '-d', '-s', sessionName(id, clean)];
   if (cols > 0 && rows > 0) args.push('-x', String(cols), '-y', String(rows));
-  args.push(`${SHELL} -l`);
+  if (command) {
+    // Attach-gated: erst ausführen, wenn ein Client den Tab öffnet.
+    // Grafik-Output (z. B. Kitty-Graphics des terminal-browser) erreicht
+    // nur Clients, die zum Sendezeitpunkt attached sind — detached
+    // gestartet wäre für den User unsichtbar. Das Kommando reist als
+    // Session-Env (-e) und wird nirgends zwischengeparsed; gelaufen wird
+    // es im Pane via /bin/sh -lc: absolut (der Service-PATH enthält kein
+    // sh) und als Login-Shell (/etc/profile liefert den User-PATH —
+    // sonst findet das Kommando keine User-Tools wie terminal-browser).
+    args.push('-e', `WEBTERM_TAB_COMMAND=${command}`);
+    args.push(
+      `echo '⏳ Befehl startet, sobald dieser Tab geöffnet wird …'; ` +
+        `while [ "$(tmux display-message -p -t "$TMUX_PANE" '#{session_attached}')" = 0 ]; do sleep 0.3; done; ` +
+        `exec /bin/sh -lc "$WEBTERM_TAB_COMMAND"`
+    );
+  } else {
+    args.push(`${SHELL} -l`);
+  }
   const r = await tmux(args);
   return r.ok ? { id, name: clean } : { error: r.stderr.trim() || 'tmux new-session fehlgeschlagen' };
 }
@@ -246,19 +266,42 @@ const httpServer = http.createServer((req, res) => {
       }
       if (pathname === '/api/tabs' && req.method === 'POST') {
         const body = JSON.parse((await readBody()) || '{}');
-        const r = await createTab(body.name, body.cols | 0, body.rows | 0);
+        const command = typeof body.command === 'string' ? body.command.trim() : '';
+        const r = await createTab(body.name, body.cols | 0, body.rows | 0, command || undefined);
+        if (!r.error) broadcast({ type: 'tabs_changed' });
         json(r.error ? 400 : 200, r.error ? { error: r.error } : r);
+        return;
+      }
+      const ma = /^\/api\/tabs\/([a-z0-9]{6})\/activate$/.exec(pathname);
+      if (ma && req.method === 'POST') {
+        // Tab-Fokus an alle Clients broadcasten — das Frontend switched
+        // dorthin, Attach-Gate-Kommandos starten damit ohne Nutzerklick.
+        const tabs = await listTabs();
+        if (!tabs.some((t) => t.id === ma[1])) {
+          json(404, { error: 'Tab nicht gefunden' });
+          return;
+        }
+        broadcast({ type: 'tab_activated', id: ma[1] });
+        json(200, { id: ma[1] });
         return;
       }
       const m = /^\/api\/tabs\/([a-z0-9]{6})$/.exec(pathname);
       if (m && req.method === 'DELETE') {
         const r = await killTab(m[1]);
+        if (!r.error) broadcast({ type: 'tabs_changed' });
         json(r.error ? 404 : 200, r);
         return;
       }
       if (m && req.method === 'PATCH') {
         const body = JSON.parse((await readBody()) || '{}');
+        // PATCH ist rename-only: name hart validieren — sonst landet ein
+        // Literal-"undefined" als Tab-Name (gemessen mit {"active":true}).
+        if (typeof body.name !== 'string' || !TAB_NAME_RE.test(body.name)) {
+          json(400, { error: 'name: 1–40 Zeichen [A-Za-z0-9_-] — PATCH ist rename-only' });
+          return;
+        }
         const r = await renameTab(m[1], body.name);
+        if (!r.error) broadcast({ type: 'tabs_changed' });
         json(r.error ? 400 : 200, r.error ? { error: r.error } : r);
         return;
       }
@@ -338,6 +381,16 @@ const httpServer = http.createServer((req, res) => {
 
 const wss = new WebSocketServer({ noServer: true });
 const sessions = new Map(); // ws → { pty, sess }
+
+// Control-Broadcast an alle attached WS-Clients — treibt Tabs-Refresh und
+// Tab-Fokus im Frontend an, ohne Polling. JSON-Strings; das Frontend
+// fängt bekannte types ab und schreibt sie NICHT ins Terminal.
+function broadcast(msg) {
+  const data = JSON.stringify(msg);
+  for (const ws of sessions.keys()) {
+    if (ws.readyState === ws.OPEN) ws.send(data);
+  }
+}
 
 function rejectUpgrade(socket, status, reason) {
   if (socket.destroyed) return;
