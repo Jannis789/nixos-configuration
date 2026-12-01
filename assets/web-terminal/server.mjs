@@ -132,14 +132,32 @@ async function listTabs() {
   return tabs;
 }
 
-async function createTab(name, cols, rows) {
+async function createTab(name, cols, rows, command) {
   const tabs = await listTabs();
   if (tabs.length >= MAX_TABS) return { error: `maximal ${MAX_TABS} Tabs` };
+  if (command && (/[\x00-\x1f\x7f]/.test(command) || command.length > 500)) {
+    return { error: 'command: 1–500 Zeichen ohne Steuerzeichen' };
+  }
   const id = randomBytes(4).toString('base64url').toLowerCase().replace(/[^a-z0-9]/g, '').padEnd(6, '0').slice(0, 6);
   const clean = TAB_NAME_RE.test(name) ? name : 'shell';
   const args = ['new-session', '-d', '-s', sessionName(id, clean)];
   if (cols > 0 && rows > 0) args.push('-x', String(cols), '-y', String(rows));
-  args.push(`${SHELL} -l`);
+  if (command) {
+    // Attach-gated: erst ausführen, wenn ein Client den Tab öffnet.
+    // Grafik-Output (z. B. Kitty-Graphics des terminal-browser) erreicht
+    // nur Clients, die zum Sendezeitpunkt attached sind — detached
+    // gestartet wäre für den User unsichtbar. Das Kommando reist als
+    // Session-Env (-e) und wird nirgends zwischengeparsed; gelaufen
+    // wird es im Pane via `sh -c`.
+    args.push('-e', `WEBTERM_TAB_COMMAND=${command}`);
+    args.push(
+      `echo '⏳ Befehl startet, sobald dieser Tab geöffnet wird …'; ` +
+        `while [ "$(tmux display-message -p -t "$TMUX_PANE" '#{session_attached}')" = 0 ]; do sleep 0.3; done; ` +
+        `exec sh -c "$WEBTERM_TAB_COMMAND"`
+    );
+  } else {
+    args.push(`${SHELL} -l`);
+  }
   const r = await tmux(args);
   return r.ok ? { id, name: clean } : { error: r.stderr.trim() || 'tmux new-session fehlgeschlagen' };
 }
@@ -246,7 +264,8 @@ const httpServer = http.createServer((req, res) => {
       }
       if (pathname === '/api/tabs' && req.method === 'POST') {
         const body = JSON.parse((await readBody()) || '{}');
-        const r = await createTab(body.name, body.cols | 0, body.rows | 0);
+        const command = typeof body.command === 'string' ? body.command.trim() : '';
+        const r = await createTab(body.name, body.cols | 0, body.rows | 0, command || undefined);
         json(r.error ? 400 : 200, r.error ? { error: r.error } : r);
         return;
       }
