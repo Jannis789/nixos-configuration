@@ -16,6 +16,9 @@ name: build (eval + dry-run)
 on:
   push:
     branches: ["**"]
+  # pull_request haengt die Checks an den PR-Rollup — Voraussetzung
+  # fuer die required status checks auf v2 (Branch Protection).
+  pull_request:
   workflow_dispatch:
 
 concurrency:
