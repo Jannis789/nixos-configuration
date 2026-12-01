@@ -268,18 +268,40 @@ const httpServer = http.createServer((req, res) => {
         const body = JSON.parse((await readBody()) || '{}');
         const command = typeof body.command === 'string' ? body.command.trim() : '';
         const r = await createTab(body.name, body.cols | 0, body.rows | 0, command || undefined);
+        if (!r.error) broadcast({ type: 'tabs_changed' });
         json(r.error ? 400 : 200, r.error ? { error: r.error } : r);
+        return;
+      }
+      const ma = /^\/api\/tabs\/([a-z0-9]{6})\/activate$/.exec(pathname);
+      if (ma && req.method === 'POST') {
+        // Tab-Fokus an alle Clients broadcasten — das Frontend switched
+        // dorthin, Attach-Gate-Kommandos starten damit ohne Nutzerklick.
+        const tabs = await listTabs();
+        if (!tabs.some((t) => t.id === ma[1])) {
+          json(404, { error: 'Tab nicht gefunden' });
+          return;
+        }
+        broadcast({ type: 'tab_activated', id: ma[1] });
+        json(200, { id: ma[1] });
         return;
       }
       const m = /^\/api\/tabs\/([a-z0-9]{6})$/.exec(pathname);
       if (m && req.method === 'DELETE') {
         const r = await killTab(m[1]);
+        if (!r.error) broadcast({ type: 'tabs_changed' });
         json(r.error ? 404 : 200, r);
         return;
       }
       if (m && req.method === 'PATCH') {
         const body = JSON.parse((await readBody()) || '{}');
+        // PATCH ist rename-only: name hart validieren — sonst landet ein
+        // Literal-"undefined" als Tab-Name (gemessen mit {"active":true}).
+        if (typeof body.name !== 'string' || !TAB_NAME_RE.test(body.name)) {
+          json(400, { error: 'name: 1–40 Zeichen [A-Za-z0-9_-] — PATCH ist rename-only' });
+          return;
+        }
         const r = await renameTab(m[1], body.name);
+        if (!r.error) broadcast({ type: 'tabs_changed' });
         json(r.error ? 400 : 200, r.error ? { error: r.error } : r);
         return;
       }
@@ -359,6 +381,16 @@ const httpServer = http.createServer((req, res) => {
 
 const wss = new WebSocketServer({ noServer: true });
 const sessions = new Map(); // ws → { pty, sess }
+
+// Control-Broadcast an alle attached WS-Clients — treibt Tabs-Refresh und
+// Tab-Fokus im Frontend an, ohne Polling. JSON-Strings; das Frontend
+// fängt bekannte types ab und schreibt sie NICHT ins Terminal.
+function broadcast(msg) {
+  const data = JSON.stringify(msg);
+  for (const ws of sessions.keys()) {
+    if (ws.readyState === ws.OPEN) ws.send(data);
+  }
+}
 
 function rejectUpgrade(socket, status, reason) {
   if (socket.destroyed) return;

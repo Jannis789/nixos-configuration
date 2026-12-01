@@ -420,6 +420,24 @@
               if (p.gen !== gen) return;
               if (typeof ev.data === 'string') {
                 if (ev.data === '{"type":"pong"}') return;
+                // Server-Control-Messages (Tabs-Push) abfangen — nichts ins
+                // Terminal schreiben. Unbekanntes JSON fällt durch zur PTY-
+                // Ausgabe (Programme drucken dieses Format praktisch nie).
+                if (ev.data.startsWith('{')) {
+                  try {
+                    const ctrl = JSON.parse(ev.data);
+                    if (ctrl && ctrl.type === 'tabs_changed') {
+                      loadTabs();
+                      return;
+                    }
+                    if (ctrl && ctrl.type === 'tab_activated' && ctrl.id && ctrl.id !== activeId) {
+                      loadTabs().then(() => activate(ctrl.id));
+                      return;
+                    }
+                  } catch {
+                    // kein JSON → normale Terminal-Daten
+                  }
+                }
                 sink.data(encoder.encode(ev.data));
               } else {
                 sink.data(new Uint8Array(ev.data));
