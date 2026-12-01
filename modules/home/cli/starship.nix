@@ -20,9 +20,9 @@
         truncation_symbol = "…/";
         substitutions = {
           "Documents" = "\uf0239 "; # 󰈙 (nf-md-file_document)
-          "Downloads" =  "\uf019 "; #  (nf-fa-download)
-          "Music"     =  "\uf001 "; #  (nf-fa-music)
-          "Pictures"  =  "\uf03e "; #  (nf-fa-image)
+          "Downloads" = "\uf019 "; #  (nf-fa-download)
+          "Music" = "\uf001 "; #  (nf-fa-music)
+          "Pictures" = "\uf03e "; #  (nf-fa-image)
         };
       };
 
