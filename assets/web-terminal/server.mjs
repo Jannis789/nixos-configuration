@@ -147,13 +147,15 @@ async function createTab(name, cols, rows, command) {
     // Grafik-Output (z. B. Kitty-Graphics des terminal-browser) erreicht
     // nur Clients, die zum Sendezeitpunkt attached sind — detached
     // gestartet wäre für den User unsichtbar. Das Kommando reist als
-    // Session-Env (-e) und wird nirgends zwischengeparsed; gelaufen
-    // wird es im Pane via `sh -c`.
+    // Session-Env (-e) und wird nirgends zwischengeparsed; gelaufen wird
+    // es im Pane via /bin/sh -lc: absolut (der Service-PATH enthält kein
+    // sh) und als Login-Shell (/etc/profile liefert den User-PATH —
+    // sonst findet das Kommando keine User-Tools wie terminal-browser).
     args.push('-e', `WEBTERM_TAB_COMMAND=${command}`);
     args.push(
       `echo '⏳ Befehl startet, sobald dieser Tab geöffnet wird …'; ` +
         `while [ "$(tmux display-message -p -t "$TMUX_PANE" '#{session_attached}')" = 0 ]; do sleep 0.3; done; ` +
-        `exec sh -c "$WEBTERM_TAB_COMMAND"`
+        `exec /bin/sh -lc "$WEBTERM_TAB_COMMAND"`
     );
   } else {
     args.push(`${SHELL} -l`);
