@@ -52,6 +52,16 @@ let
     wenn der Tab geöffnet wird (Grafik-Frames erreichen nur Clients, die
     bereits attached sind).
 
+    Nutzerpräferenz (verbindlich): Ohne explizite Anforderung in webterm den
+    Browser als NEUER TAB öffnen — `curl -s 127.0.0.1:8765/api/tabs -d
+    '{"name":"browser","command":"terminal-browser open <URL>"}'` (Tab
+    erscheint in der Tab-Bar, Browser startet beim Öffnen des Tabs). In
+    Ghostty als adaptiven Split (hohes Fenster → unten, sonst rechts):
+    `[ "$(tmux display-message -p '#{window_height}')" -gt "$(tmux
+    display-message -p '#{window_width}')" ] && D=down || D=right;
+    terminal-browser open <URL> --split "$D"`. Kontext-Erkennung und
+    Kurzrezepte: Skill `ai-terminal-shim`.
+
     In goose erscheint der Skill im System-Prompt mit Name + description-
     1-Zeiler; geladen wird er mit `load_skill(name: "terminal-browser")` —
     `load()` listet nur Recipes/Agents, KEINE Skills.
@@ -59,7 +69,7 @@ let
 
   # Kurzer Host-Anhang für die description — die Langversion (tmux-Substrat,
   # TTY-freie Shells, SSH) lebt im Skill-Body (skillNote).
-  hostDescriptionLine = " IMPORTANT on this NixOS host: tmux is the terminal substrate everywhere (every Ghostty tab and /terminal) — use terminal-browser open <url> [--split right|down]; from TTY-less shells use tb-open <url>; over SSH join tmux first (tmux new -A -s ssh).";
+  hostDescriptionLine = " IMPORTANT on this NixOS host: tmux is the terminal substrate everywhere (every Ghostty tab and /terminal) — user preference: in webterm open the browser as a NEW TAB, otherwise adaptive split right/down (recipes in the ai-terminal-shim skill); TTY-less shells use tb-open <url>.";
 
   patchedSkill =
     { variant }:
