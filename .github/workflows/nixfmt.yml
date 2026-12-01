@@ -3,10 +3,11 @@ name: nixfmt
 on:
   push:
     branches: ["**"]
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: nixfmt-${{ github.ref }}
@@ -50,14 +51,18 @@ jobs:
       - name: Format
         run: treefmt --no-cache .
 
-      - name: Commit formatted files
+      # Harter Check statt Auto-Fix: Der Merge-Gate auf v2 (required
+      # status check "format") braucht ein boolsches Ergebnis. Ein
+      # Bot-Commit waere hier sogar schaedlich: GITHUB_TOKEN-Pushes
+      # loesen keine Workflow-Runs aus, der neue Head haette also
+      # niemals Checks und wuerde den PR dauerhaft blockieren.
+      # Gegenmassnahme bei Rot: `nix fmt` lokal ausfuehren + committen.
+      - name: Fail on unformatted files
         run: |
-          if git diff --quiet; then
-            echo "Alles formatiert — nichts zu tun"
-            exit 0
+          if git diff --exit-code; then
+            echo "Alles formatiert."
+          else
+            git diff --name-only
+            echo "::error::Unformatierte Dateien — bitte 'nix fmt' lokal ausfuehren und committen."
+            exit 1
           fi
-          git config user.name "nixfmt-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "style: nix fmt [skip ci]"
-          git push

@@ -21,7 +21,9 @@ git add -A   # PFLICHT vor switch: ungetrackte Dateien sieht das Flake nicht
 
 CI (`.github/workflows/`): `build.yml` = Eval + `nix build --dry-run`
 (kein voller Build — agenix entschlüsselt nur auf dem Host), `nixfmt.yml`
-formatiert und committet selbst.
+prüft das Format hart (`nix fmt` lokal vor dem Push — CI committet nicht
+selbst). `v2` hat Branch Protection: nur PRs mit grünen `eval`- und
+`format`-Checks lassen sich mergen.
 
 ## Arbeitsweise
 
