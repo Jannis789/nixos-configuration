@@ -2,8 +2,9 @@
 # Workaround (terminal-browser-split, ~200 Zeilen) ist ENTFERNT — Ghostty
 # startet jede Tab-Surface in tmux (modules/home/gui/ghostty.nix), das CLI
 # erkennt $TMUX selbst und spaltet nativ über seinen tmux-Adapter. Was
-# bleibt: das Paket, tb-open für TTY-freie Shells und die gepatchten
-# Skill-Kopien.
+# bleibt: das Paket, tb als Zero-Latency-Einstieg (Kontext-Erkennung +
+# Platzierung in EINEM Shell-Aufruf), tb-open für TTY-freie Shells und die
+# gepatchten Skill-Kopien.
 {
   config,
   lib,
@@ -52,14 +53,13 @@ let
     wenn der Tab geöffnet wird (Grafik-Frames erreichen nur Clients, die
     bereits attached sind).
 
-    Nutzerpräferenz (verbindlich): Ohne explizite Anforderung in webterm den
-    Browser als NEUER TAB öffnen — `curl -s 127.0.0.1:8765/api/tabs -d
-    '{"name":"browser","command":"terminal-browser open <URL>"}'` (Tab
-    erscheint in der Tab-Bar, Browser startet beim Öffnen des Tabs). In
-    Ghostty als adaptiven Split (hohes Fenster → unten, sonst rechts):
-    `[ "$(tmux display-message -p '#{window_height}')" -gt "$(tmux
-    display-message -p '#{window_width}')" ] && D=down || D=right;
-    terminal-browser open <URL> --split "$D"`. Kontext-Erkennung und
+    Nutzerpräferenz (verbindlich): Ohne explizite Anforderung IMMER `tb
+    <url>` — der Wrapper macht Kontext-Erkennung + Platzierung nativ (webterm
+    → neuer Tab via /api/tabs mit Attach-Gate, sonst adaptiver Split rechts/
+    unten), null Latenz, keine Einzeiler-Komposition im Agenten. Direkt-
+    Eingriff nur bei explizitem Nutzerwunsch („Tab“/„Split“): `curl -s
+    127.0.0.1:8765/api/tabs -d '{"name":"browser","command":"terminal-browser
+    open <URL>"}'` bzw. `terminal-browser open <URL> --split right|down`.
     Kurzrezepte: Skill `ai-terminal-shim`.
 
     In goose erscheint der Skill im System-Prompt mit Name + description-
@@ -69,7 +69,12 @@ let
 
   # Kurzer Host-Anhang für die description — die Langversion (tmux-Substrat,
   # TTY-freie Shells, SSH) lebt im Skill-Body (skillNote).
-  hostDescriptionLine = " IMPORTANT on this NixOS host: tmux is the terminal substrate everywhere (every Ghostty tab and /terminal) — user preference: in webterm open the browser as a NEW TAB, otherwise adaptive split right/down (recipes in the ai-terminal-shim skill); TTY-less shells use tb-open <url>.";
+  hostDescriptionLine = " IMPORTANT on this NixOS host: tmux is the terminal substrate everywhere (every Ghostty tab and /terminal) — open the browser with `tb <url>` (zero-latency wrapper implementing the user preference: webterm → new tab, else adaptive split right/down); TTY-less shells use tb-open <url>.";
+
+  # Über writeText + $(cat) statt direkter Interpolation: Der Text enthält
+  # Backticks — in awk -v tail="…${hostDescriptionLine}…" hätte die Shell
+  # `tb <url>` als Command-Substitution ausgeführt und den Text geschluckt.
+  hostDescriptionTail = pkgs.writeText "terminal-browser-host-tail.txt" hostDescriptionLine;
 
   patchedSkill =
     { variant }:
@@ -85,7 +90,7 @@ let
       #    meldete "not found", obwohl ~/.agents/skills/terminal-browser
       #    existierte und solid aus demselben Verzeichnis geladen wurde).
       #    Ein Block-Skalar (>-) ist gegen beliebigen Text immun.
-      awk -v tail="${hostDescriptionLine}" '
+      awk -v tail="$(cat ${hostDescriptionTail})" '
         /^description: / {
           sub(/^description: */, "")
           print "description: >-"
@@ -128,6 +133,80 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [
       cfg.package
+
+      # tb — der Standard-Einstieg für Agenten UND Menschen: Kontext-
+      # Erkennung + Platzierung in einem Shell-Aufruf (statt LLM-Einzeiler,
+      # deren Komposition im goose-Loop >45 s brauchte). webterm-Session →
+      # neuer Tab (Attach-Gate, Browser startet beim Öffnen), andere tmux-
+      # Session → adaptiver Split (hohes Fenster unten, sonst rechts),
+      # kein $TMUX → Fehler mit Verweis auf tb-open.
+      (pkgs.writeShellApplication {
+        name = "tb";
+        runtimeInputs = [
+          pkgs.tmux
+          pkgs.curl
+          cfg.package
+        ];
+        text = ''
+          case "''${1-}" in
+            -h | --help)
+              echo "usage: tb [URL] — terminal-browser am richtigen Ort öffnen"
+              echo "  tmux + Session webterm-* → neuer Web-Terminal-Tab (Attach-Gate)"
+              echo "  tmux + andere Session    → adaptiver Split (hohes Fenster unten, sonst rechts)"
+              echo "  kein tmux (TTY-frei)     → Fehler, tb-open verwenden"
+              exit 0
+              ;;
+            -*)
+              echo "tb: unbekannte Option $1 — tb nimmt nur [URL], Details: tb --help" >&2
+              exit 64
+              ;;
+          esac
+
+          url=""
+          [ "$#" -eq 1 ] && url="$1"
+
+          if [ -z "''${TMUX:-}" ]; then
+            echo "tb: kein tmux (TTY-freie Shell) — nutze: tb-open $url" >&2
+            exit 1
+          fi
+
+          sess="$(tmux display-message -p '#{session_name}')"
+
+          case "$sess" in
+            webterm-*)
+              case "$url" in
+                *"'"* | *'"'* | *\\*)
+                  echo "tb: URL mit Quote/Backslash nicht unterstützt — direkt curl verwenden" >&2
+                  exit 1
+                  ;;
+              esac
+              cmd="terminal-browser open"
+              [ -n "$url" ] && cmd="terminal-browser open '$url'"
+              resp="$(curl -sS --max-time 5 -X POST 127.0.0.1:8765/api/tabs \
+                -H 'Content-Type: application/json' \
+                -d "{\"name\":\"browser\",\"command\":\"$cmd\"}")"
+              case "$resp" in
+                *'"id"'*)
+                  echo "$resp"
+                  echo "→ Tab in der Web-Terminal-Leiste öffnen (Browser startet beim Anzeigen)"
+                  ;;
+                *)
+                  echo "tb: Web-Terminal-API ohne id: $resp" >&2
+                  exit 1
+                  ;;
+              esac
+              ;;
+            *)
+              if [ "$(tmux display-message -p '#{window_height}')" -gt "$(tmux display-message -p '#{window_width}')" ]; then
+                d=down
+              else
+                d=right
+              fi
+              exec terminal-browser open --split "$d" "$@"
+              ;;
+          esac
+        '';
+      })
 
       # Öffnet ein NEUES Ghostty-Fenster mit dem Browser — für Shells ohne
       # TTY (Agent-Shells außerhalb von tmux), wo `open` die Pane-Erkennung
