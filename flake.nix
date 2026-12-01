@@ -110,6 +110,12 @@
                 useGlobalPkgs = true;
                 useUserPackages = true;
 
+                # Nicht-HM-Dateien an Link-Orten (z. B. die echten
+                # Verzeichnisse, die terminal-browsers ensureSetup() über die
+                # Skill-Links schreibt) werden beim Switch nach
+                # "<name>.hm-backup" verschoben statt den Switch abzubrechen.
+                backupFileExtension = "hm-backup";
+
                 extraSpecialArgs = {
                   inherit secrets;
                   betterfox = inputs.betterfox;
