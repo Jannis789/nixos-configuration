@@ -372,15 +372,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795557300,
-        "narHash": "sha256-uaEsfNMUFZFgsqW6Os5vzuXiWn/yCUyrK6DqNJtljsc=",
+        "lastModified": 1796249549,
+        "narHash": "sha256-qKbKYYNli4hw+Jr5FRqJTsv1Inmgx1JvDhzfSQwNO9o=",
         "owner": "Jannis789",
         "repo": "heron",
-        "rev": "2723ad286978d7d014be63c0f9a7d590c97e3d58",
+        "rev": "7b0d9ecc8baf0254ecb8263416639240e8606bcb",
         "type": "github"
       },
       "original": {
         "owner": "Jannis789",
+        "ref": "v2",
         "repo": "heron",
         "type": "github"
       }
