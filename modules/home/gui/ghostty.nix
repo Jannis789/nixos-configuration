@@ -62,5 +62,10 @@ in
     set -g history-limit 50000
     set -s set-clipboard on
     set -s default-terminal "tmux-256color"
+    # Statuszeile aus: tmux ist hier reines Substrat, die Struktur zeigt das
+    # umgebende Terminal (Ghostty-Tab-Leiste bzw. Web-Terminal-Tab-Leiste).
+    # Die grüne tmux-Default-Bar wäre doppeltes Chrome. Zum Ad-hoc-Anzeigen:
+    # `tmux set status on`.
+    set -g status off
   '';
 }
