@@ -49,6 +49,15 @@ in
     };
   };
 
+  # tmux ist das Substrat jeder interaktiven Shell (Ghostty-Tabs, Web-
+  # Terminal, terminal-browser). Bisher war es nur über Wrapper-PATHs
+  # erreichbar: ghostty-tmux-start und der web-terminal-Service prependen
+  # den Store-Pfad. Eine Login-Shell, die PATH aus /etc/profile aufbaut,
+  # fand damit kein tmux — seit dem Guard-Fix in web-terminal.nix auch in
+  # den Web-Terminal-Tabs nicht mehr (und ohnehin nicht über SSH). Ins
+  # Profil: dann ist tmux in jeder Shell dieses Users.
+  home.packages = [ pkgs.tmux ];
+
   # tmux.conf gilt für ALLE tmux-Clients dieses Users: Desktop-Launcher UND
   # Web-Terminal-Service (läuft als jannis, gleicher default-Socket, liest
   # dieselbe XDG-Config). Graphics-kritisch: allow-passthrough + escape-time 0.
