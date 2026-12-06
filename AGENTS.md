@@ -69,7 +69,7 @@ Ports, `modules/nixos/*` und `modules/home/{cli,gui,common,web}` = Adapter,
 | Thema | Stand | Nächster Schritt |
 |---|---|---|
 | **Hub-Dashboard** | eigenes Repo `Jannis789/web-control-monitor` (nur `index.html` + README), als Flake-Input `hub` (`flake = false`) gepinnt; `services.hub.dashboardRoot = inputs.hub` in `hosts/jannis/configuration.nix`, nginx liefert es unter `/` hinter Authelia | Inhalt dort ändern, dann `nix flake update hub` + Switch. Ohne Option bleibt `/` = `404` |
-| **Deploy-Pending** | `v2` ist weiter als der Host: #4 (Layout E1–E4), #5 (tmux-everywhere + starship-Icon-Fix), #6 (required checks `eval`/`format`) sind gemergt | `sudo nixos-rebuild switch --flake .#jannis` |
+| **Deploy-Pending** | keiner — Host steht auf `v2` (Switch am 2026-12-05, enthält #4, #5, #6) | — |
 | **Sunshine** | läuft, aber unaufgeräumt: Portal-Patches in `overlays/remote-desktop.nix`, `sunshine-display-mode` als Klimmzug für adaptive Auflösung, `modules/nixos/desktop/remote/sunshine.nix` ~400 Zeilen | Gesamtreview: was ist noch nötig (Sunshine-Version, Portal-Patches, Display-Mode) und was fällt weg |
 | **kdbx-keychain-Keyfile-Host** | vereinfacht: beide Manifeste aus einem Basis-Attributset (`packages/kdbx-keychain-keyfile-host/`), Chrome-Manifest bleibt nötig (Chromium/Helium) | Nur noch prüfen, ob `allowed_extensions` im Chrome-Manifest wirklich schadet |
 | **SQL-Viewer-Extension** | Repo `Jannis789/vscode-sql-ext` (public), initialer Commit; im Web-IDE **nicht** installiert | Entscheiden: VSIX per CLI in `~/.local/share/vscode-insiders-web/extensions` oder `buildVscodeExtension` im Modul |
