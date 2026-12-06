@@ -125,6 +125,40 @@ let
     # richtigen Werte selbst, wir ermitteln sie unten über seine Sockets.
     unset WAYLAND_DISPLAY DISPLAY XAUTHORITY GNOME_SETUP_DISPLAY XDG_SESSION_ID
 
+    # 0) Der physischen Session den Vortritt lassen. GDM — Greeter oder
+    #    Autologin — muss zuerst DRM-Master auf /dev/dri/card1 werden.
+    #    Startet die headless-Session vorher, öffnet mutter den Primary-
+    #    Node als Render-Gerät; der Greeter bekommt dann beim Öffnen EBUSY
+    #    ("Failed to open gpu '/dev/dri/card1'"), GDM meldet sechsmal
+    #    "Session never registered" und gibt auf ("maximum number of
+    #    display failures reached"). Ergebnis: kein Graphik-Login, man
+    #    landet auf dem Text-TTY. Beobachtet am 2026-12-06 (Boots 11:29
+    #    und 11:30); im Boot 2026-12-05 12:08 gewann der Greeter das
+    #    Rennen und alles war gut. Der Vortritt macht das deterministisch.
+    #    Ohne Timeout blockiert ein kaputter Desktop den Stream für immer
+    #    — dabei ist der Stream genau dann die Rettung.
+    graphical_session_on_seat0() {
+      while read -r sid _uid _user seat _rest; do
+        [ "$seat" = "seat0" ] || continue
+        case "$(loginctl show-session "$sid" -p Type --value 2>/dev/null)" in
+          wayland | x11) return 0 ;;
+        esac
+      done < <(loginctl list-sessions --no-legend 2>/dev/null)
+      return 1
+    }
+    i=0
+    until graphical_session_on_seat0; do
+      i=$((i + 1))
+      if [ "$i" -ge 60 ]; then
+        echo "keine grafische Session auf seat0 nach 60 s - Start ohne Vortritt" >&2
+        break
+      fi
+      sleep 1
+    done
+    # Die logind-Session existiert, bevor gnome-shell card1 öffnet — dem
+    # Greeter den DRM-Handshake nicht aus der Hand reißen.
+    sleep 2
+
     # Zeitmarke: daran erkennen wir später, welche Dateien (z. B. die
     # Xwayland-Auth-Datei) zu DIESER Session gehören.
     marker="$XDG_RUNTIME_DIR/.sunshine-headless-start"
@@ -206,9 +240,8 @@ let
 
     wait_for org.freedesktop.portal.Desktop
 
-    # 3) Sunshine übernimmt den Prozess (exec), damit systemd den Zustand
-    #    korrekt sieht. capture=portal spricht jetzt mit dem Portal DIESER
-    #    Session: der Stream zeigt die headless-Session.
+    # 3) capture=portal spricht jetzt mit dem Portal DIESER Session: der
+    #    Stream zeigt die headless-Session.
     # 4) Portal-Restore-Token wegwerfen. Er verweist auf eine ScreenCast-
     #    Session einer FRUEHEREN mutter-Instanz; nach einem Reboot haengt
     #    CreateSession damit (2026-11-25 beobachtet: Dienst "active", aber
@@ -219,7 +252,17 @@ let
     #    Kostet nichts und macht den Boot deterministisch.
     rm -f "''${XDG_CONFIG_HOME:-$HOME/.config}/sunshine/portal_token"
 
-    exec ${pkgs.sunshine}/bin/sunshine ${configFile}
+    # 5) Auf BEIDE lang laufenden Prozesse warten. Vorher stand hier ein
+    #    `exec sunshine`: die Shell war damit erledigt und ihr Tod blieb
+    #    unsichtbar — die Unit stand "active (running)", obwohl kein
+    #    Compositor mehr da war (2026-12-06 11:30:46, headless gnome-shell
+    #    mit SIGSEGV nach dem GDM-Rennen). Der Stream war tot, und
+    #    Restart=always griff nie, weil der Hauptprozess ja lief. Stirbt
+    #    jetzt einer von beiden, endet das Skript → Unit aus → Restart
+    #    baut die Session neu auf (mit dem Vortritt-Gate von oben).
+    ${pkgs.sunshine}/bin/sunshine ${configFile} &
+    sunshine_pid=$!
+    wait -n "$shell_pid" "$sunshine_pid"
   '';
 
   # Environment des Dienstes: eigene GNOME-Session, eigene Anzeige.
