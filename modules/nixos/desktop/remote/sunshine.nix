@@ -262,6 +262,33 @@ let
     #    baut die Session neu auf (mit dem Vortritt-Gate von oben).
     ${pkgs.sunshine}/bin/sunshine ${configFile} &
     sunshine_pid=$!
+
+    # 6) Start-Quittung: Sunshine muss den GameStream-HTTP-Port innerhalb
+    #    von 90 s öffnen. Beobachtet 2026-12-11 11:45 (Boot e76692f9): der
+    #    letzte Encoder-Probe hing in einer Portal-Anfrage fest — dessen
+    #    RecordVirtual kam nie beim Portal an. Der Prozess lief munter
+    #    weiter, 47989/47984/48010 blieben zu: kein Prozess-Tod, also
+    #    griff weder wait -n noch Restart=always; moonlight-web meldete
+    #    stundenlang "couldn't establish a connection", der Host stand im
+    #    Web-UI als offline da. Ohne Quittung beenden wir die Session →
+    #    Restart=always baut sie neu auf; beim zweiten Versuch ist das
+    #    Portal warm und die Probes laufen durch.
+    sunshine_port="$(sed -n 's/^port=//p' ${configFile} | head -1)"
+    sunshine_port="''${sunshine_port:-47989}"
+    i=0
+    until ss -tln | grep -q ":$sunshine_port "; do
+      if ! kill -0 "$sunshine_pid" 2>/dev/null; then
+        echo "sunshine ist beendet - Abbruch" >&2
+        exit 1
+      fi
+      i=$((i + 1))
+      if [ "$i" -ge 90 ]; then
+        echo "sunshine: Port $sunshine_port nach 90 s nicht offen - Session-Neustart" >&2
+        exit 1
+      fi
+      sleep 1
+    done
+
     wait -n "$shell_pid" "$sunshine_pid"
   '';
 
