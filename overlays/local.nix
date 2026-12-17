@@ -10,6 +10,7 @@
   local = final: prev: {
     local = prev.local or { } // {
       helium = final.callPackage ../packages/helium.nix { };
+      epiphany-webext = final.callPackage ../packages/epiphany-webext.nix { };
       hanabi = final.callPackage ../packages/hanabi.nix { };
       terminal-browser = final.callPackage ../packages/terminal-browser.nix { };
       moonlight-web = final.callPackage ../packages/moonlight-web.nix { };

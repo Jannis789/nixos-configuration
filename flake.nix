@@ -144,7 +144,6 @@
         hostOverlays = [
           overlays.sunshine-virtual
           overlays.xdg-desktop-portal-gnome-virtual
-          overlays.epiphany-webext
           overlays.cockpit-nerdfont
           overlays.grd-vnc
         ];
