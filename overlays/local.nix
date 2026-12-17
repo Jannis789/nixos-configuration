@@ -11,6 +11,8 @@
     local = prev.local or { } // {
       helium = final.callPackage ../packages/helium.nix { };
       epiphany-webext = final.callPackage ../packages/epiphany-webext.nix { };
+      ublock-origin-xpi = final.callPackage ../packages/ublock-origin-xpi.nix { };
+      kdbx-keychain-xpi = final.callPackage ../packages/kdbx-keychain-xpi.nix { };
       hanabi = final.callPackage ../packages/hanabi.nix { };
       terminal-browser = final.callPackage ../packages/terminal-browser.nix { };
       moonlight-web = final.callPackage ../packages/moonlight-web.nix { };
