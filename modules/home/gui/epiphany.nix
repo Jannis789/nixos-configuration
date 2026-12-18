@@ -27,6 +27,8 @@
       name="''${pair%%:*}"
       ext="''${pair#*:}"
       dest="$EXT_DIR/$name"
+      # Store-Kopien sind schreibgeschuetzt — ohne chmod scheitert rm -rf.
+      chmod -R u+w "$dest" 2>/dev/null || true
       rm -rf "$dest"
       cp -r "$ext" "$dest"
     done

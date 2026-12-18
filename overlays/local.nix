@@ -11,6 +11,9 @@
     local = prev.local or { } // {
       helium = final.callPackage ../packages/helium.nix { };
       epiphany-webext = final.callPackage ../packages/epiphany-webext.nix { };
+      epiphany-webext-bundle = final.callPackage ../packages/epiphany-webext-bundle.nix {
+        inherit (final.local) epiphany-webext ublock-origin-xpi kdbx-keychain-xpi;
+      };
       ublock-origin-xpi = final.callPackage ../packages/ublock-origin-xpi.nix { };
       kdbx-keychain-xpi = final.callPackage ../packages/kdbx-keychain-xpi.nix { };
       hanabi = final.callPackage ../packages/hanabi.nix { };
