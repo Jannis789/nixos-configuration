@@ -304,6 +304,15 @@ let
     # libvirtualhid legt sonst kernelweite uinput-Geräte an, die am
     # physischen Seat landen — die headless-Session hat keinen Seat.
     SUNSHINE_GNOME_REMOTE_DESKTOP_INPUT = "1";
+
+    # Accessibility-Bridge aus: Diese Session hat einen privaten dbus-Bus
+    # ohne org.freedesktop.systemd1, dort laesst sich org.a11y.atspi.Registry
+    # nicht aktivieren. GTK4 loggt das als g_critical, und Epiphany macht
+    # Criticals per ephy_debug_set_fatal_criticals() fatal -> SIGABRT beim
+    # Start (beobachtet 2026-12-18 11:50 im Stream). Der Stream braucht
+    # keine Accessibility.
+    GTK_A11Y = "none";
+    NO_AT_BRIDGE = "1";
   };
 
   # Zusätzliche XDG_DATA_DIRS VOR die vom User-Manager geerbten setzen (im
