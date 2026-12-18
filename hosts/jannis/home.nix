@@ -226,9 +226,13 @@ in
       # Ohne diesen Seed fällt Chromium auf den Build-Default zurück
       # (remotePath=/kdbx-keychain/test.kdbx) und lädt die falsche Datei
       # (empirisch 28.11.2026: Helium → test.kdbx im Cache → InvalidKey).
+      # Epiphany-Fork liest storage.managed aus <config>/managed-storage/
+      # <extension-id>.json (gleiches Native-Manifest-Format, Patch im
+      # Jannis789/epiphany-webextension-Fork).
       for D in "$HOME/.config/google-chrome/NativeMessagingHosts" \
                "$HOME/.config/chromium/NativeMessagingHosts" \
-               "$HOME/.config/net.imput.helium/NativeMessagingHosts"; do
+               "$HOME/.config/net.imput.helium/NativeMessagingHosts" \
+               "$HOME/.config/epiphany/managed-storage"; do
         mkdir -p "$D"
         cp "$OUT_FILE" "$D/kdbx-keychain@nix-dev.link.json"
         chmod 600 "$D/kdbx-keychain@nix-dev.link.json"
