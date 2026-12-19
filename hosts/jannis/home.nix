@@ -46,6 +46,17 @@
 
   programs.terminal-browser.enable = true;
 
+  epiphany.policies.extensionSettings = {
+    "uBlock0@raymondhill.net" = {
+      installation_mode = "force_installed";
+      install_url = "file://${pkgs.local.ublock-origin-xpi}";
+    };
+    "kdbx-keychain@nix-dev.link" = {
+      installation_mode = "force_installed";
+      install_url = "file://${pkgs.local.kdbx-keychain-xpi}";
+    };
+  };
+
   programs.git = {
     enable = true;
     settings.user = {
