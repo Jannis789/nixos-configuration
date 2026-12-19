@@ -1,14 +1,14 @@
-# kdbx-keychain: bidirektionaler Dropbox-Sync (rclone bisync) als User-Service.
+# Bidirektionaler Dropbox-Sync (rclone bisync) als User-Service — unabhängig
+# von der KDBX-Browser-Extension.
 #
-# Quelle of Truth: Dropbox ↔ lokale Spiegel unter ~/Cloud/:
-#   1. dropbox:kdbx-keychain/ ↔ ~/Cloud/kdbx-keychain/   (Test-Tresor)
-#   2. dropbox:Apps/KeeWeb/   ↔ ~/Cloud/KeeWeb/          (echter Tresor + .key)
-# GNOME Secrets liest/schreibt die lokale Kopie; die Browser-Extension spricht
-# direkt mit der Dropbox-API — beide Seiten treffen sich in der Cloud.
+# Lokale Spiegel unter ~/Cloud/:
+#   1. dropbox:kdbx-keychain/ ↔ ~/Cloud/kdbx-keychain/
+#   2. dropbox:Apps/KeeWeb/   ↔ ~/Cloud/KeeWeb/   (Tresor + .key)
 #
-# Creds sind komplett deklarativ: rclone-Config aus dem agenix-Secret
-# rclone-kdbx-conf (client_id/secret + OAuth-Token); für manuelle rclone-
-# Aufrufe setzt home.nix einen Symlink ~/.config/rclone/rclone.conf darauf.
+# Creds liegen im agenix-Secret rclone-kdbx-conf (client_id/secret + OAuth-
+# Token). Der Service nutzt den agenix-Pfad direkt; der Symlink
+# ~/.config/rclone/rclone.conf macht die Config für manuelle rclone-Aufrufe
+# lesbar.
 #
 # Erster Lauf pro Paar zieht bei leerer lokaler Seite die Dateien (Bootstrap)
 # und macht danach automatisch `bisync --resync`, dann regulärer bisync.
@@ -17,7 +17,6 @@ let
   rclone = pkgs.rclone;
   syncScript = pkgs.writeShellScript "kdbx-rclone-bisync" ''
     set -euo pipefail
-    [ -r /run/agenix/dropbox-keychain-env ] && source /run/agenix/dropbox-keychain-env
     # Deklarative Config aus agenix; Fallback: manuell gepflegte Datei
     if [ -r /run/agenix/rclone-kdbx-conf ]; then
       export RCLONE_CONFIG=/run/agenix/rclone-kdbx-conf
@@ -36,8 +35,8 @@ let
           --log-file "$LOG" --log-level INFO)
     # Paare: remote|lokal (| als Trenner, Pfade enthalten keine Pipe)
     PAIRS=(
-      "''${RCLONE_REMOTE:-dropbox}:kdbx-keychain|$HOME/Cloud/kdbx-keychain"
-      "''${KEEWEB_REMOTE:-dropbox}:Apps/KeeWeb|$HOME/Cloud/KeeWeb"
+      "dropbox:kdbx-keychain|$HOME/Cloud/kdbx-keychain"
+      "dropbox:Apps/KeeWeb|$HOME/Cloud/KeeWeb"
     )
     for pair in "''${PAIRS[@]}"; do
       REMOTE="''${pair%%|*}"
@@ -58,9 +57,13 @@ let
   '';
 in
 {
+  systemd.user.tmpfiles.rules = [
+    "L+ %h/.config/rclone/rclone.conf - - - - /run/agenix/rclone-kdbx-conf"
+  ];
+
   systemd.user.services.kdbx-rclone-sync = {
     Unit = {
-      Description = "kdbx-keychain: Dropbox ↔ ~/Cloud/kdbx-keychain (rclone bisync)";
+      Description = "Dropbox ↔ ~/Cloud (rclone bisync, kdbx-Keychain)";
       After = "graphical-session.target";
     };
     Service = {
@@ -70,7 +73,7 @@ in
   };
 
   systemd.user.timers.kdbx-rclone-sync = {
-    Unit.Description = "kdbx-keychain Sync-Timer (alle 5 Minuten)";
+    Unit.Description = "rclone bisync Timer (alle 5 Minuten)";
     Timer = {
       OnBootSec = "2min";
       OnUnitActiveSec = "5min";
