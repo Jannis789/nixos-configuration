@@ -4,6 +4,7 @@
     ./atuin.nix
     ./starship.nix
     ./ssh.nix
+    ./gh.nix
     ./goose.nix
     ./heron.nix
     ./terminal-browser.nix
