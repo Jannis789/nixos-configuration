@@ -20,7 +20,6 @@
       terminal-browser = final.callPackage ../packages/terminal-browser.nix { };
       moonlight-web = final.callPackage ../packages/moonlight-web.nix { };
       sunshine-display-mode = final.callPackage ../packages/sunshine-display-mode { };
-      kdbx-keychain-keyfile-host = final.callPackage ../packages/kdbx-keychain-keyfile-host { };
     };
   };
 }
