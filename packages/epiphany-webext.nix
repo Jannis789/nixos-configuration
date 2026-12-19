@@ -14,8 +14,8 @@ epiphany.overrideAttrs (old: {
   src = fetchFromGitHub {
     owner = "Jannis789";
     repo = "epiphany-webextension";
-    rev = "cd5c6b97b1e0b3c2b19b304107670849df19f4e2";
-    hash = "sha256-T0AzftEy7qvsZpOThW7I1I26jtK+KJB28ciNx3G2FyE=";
+    rev = "99317bc77e2dad2add1d0f48a0e12064ebda10ed";
+    hash = "sha256-3giiRs2TvrcjRold+j3pVCUm+0GX/FJnzf2ZrlnZi0Y=";
   };
   patches = [ ];
   buildInputs = old.buildInputs ++ [ libpwquality ];
