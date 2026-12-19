@@ -10,7 +10,10 @@
   local = final: prev: {
     local = prev.local or { } // {
       helium = final.callPackage ../packages/helium.nix { };
-      epiphany-webext = final.callPackage ../packages/epiphany-webext.nix { };
+      libsoup-h2-trailers = final.callPackage ../packages/libsoup-h2-trailers.nix { };
+      epiphany-webext = final.callPackage ../packages/epiphany-webext.nix {
+        inherit (final.local) libsoup-h2-trailers;
+      };
       epiphany-webext-bundle = final.callPackage ../packages/epiphany-webext-bundle.nix {
         inherit (final.local) epiphany-webext ublock-origin-xpi kdbx-keychain-xpi;
       };

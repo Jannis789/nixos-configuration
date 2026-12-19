@@ -1,6 +1,7 @@
 {
   epiphany,
   libpwquality,
+  libsoup-h2-trailers,
   fetchFromGitHub,
 }:
 
@@ -14,9 +15,15 @@ epiphany.overrideAttrs (old: {
   src = fetchFromGitHub {
     owner = "Jannis789";
     repo = "epiphany-webextension";
-    rev = "99317bc77e2dad2add1d0f48a0e12064ebda10ed";
-    hash = "sha256-3giiRs2TvrcjRold+j3pVCUm+0GX/FJnzf2ZrlnZi0Y=";
+    rev = "98384e82c2a6c7dafcdb10ede03ba8e538721b71";
+    hash = "sha256-sCu01piX6RkLqytiqaDJD5Bmia1i/h2MK+If4NBkxdg=";
   };
   patches = [ ];
   buildInputs = old.buildInputs ++ [ libpwquality ];
+  # Der WebKitNetworkProcess erbt LD_LIBRARY_PATH von Epiphany. Die gepatchte
+  # libsoup hat denselben SONAME wie die ungepatchte aus dem WebKit-Closure
+  # und gewinnt daher zur Laufzeit.
+  preFixup = (old.preFixup or "") + ''
+    gappsWrapperArgs+=(--prefix LD_LIBRARY_PATH : "${libsoup-h2-trailers}/lib")
+  '';
 })
