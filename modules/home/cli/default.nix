@@ -8,6 +8,5 @@
     ./goose.nix
     ./heron.nix
     ./terminal-browser.nix
-    ./rclone-kdbx.nix
   ];
 }
