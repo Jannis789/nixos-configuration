@@ -6,20 +6,20 @@
 }:
 
 # KDBX-Keychain (Firefox-Build) aus dem Quell-Repo — kein Release-Asset-Pin:
-# Repo-Commit 2698c7d1 (Tag v0.1.10). Die npm-Abhängigkeiten werden aus dem
+# Repo-Commit 8efbf229 (Tag v0.1.11). Die npm-Abhängigkeiten werden aus dem
 # package-lock.json dieses Commits geholt (npmDepsHash, fetcherVersion 2 für
 # npm-Workspaces). Ergebnis ist das entpackte Extension-Verzeichnis.
 let
   src = fetchFromGitHub {
     owner = "Jannis789";
     repo = "kdbx-keychain-extension";
-    rev = "2698c7d142c6367a6c3e61b73806948ae001a92d"; # Tag v0.1.10
-    hash = "sha256-S5xvIwkLD3h0BYuD4ejXTN58eoBYiDnXIgQ06bwmyBI=";
+    rev = "8efbf229929c4d212c7fd06e5929ab762c82ff54"; # Tag v0.1.11
+    hash = "sha256-LhjYYWoV9lXydmwrflu7fsL/h8teu2SFvaMF7KLFWow=";
   };
 in
 buildNpmPackage {
   pname = "kdbx-keychain-firefox";
-  version = "0.1.10";
+  version = "0.1.11";
   inherit src;
   inherit nodejs;
 
