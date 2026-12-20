@@ -11,12 +11,12 @@
 # (feature/webext-ubo-kdbx inkl. policies.json force_installed); Update: rev + hash anfassen.
 epiphany.overrideAttrs (old: {
   pname = "epiphany-webext";
-  version = "51.2+20261219";
+  version = "51.2+20261220";
   src = fetchFromGitHub {
     owner = "Jannis789";
     repo = "epiphany-webextension";
-    rev = "b43f699f88aa7d5557c329667d2fe1cf26dd7a68";
-    hash = "sha256-Sc/l0dPGBX3SLZqsR/t//880KLHfQFBheloCOnV8eRo=";
+    rev = "274bd1455518090480af0428aa275f5c7a78595d";
+    hash = "sha256-cS9q4188dXXO1yJGR+9IKjy1m6ahOeAlsiRxncdF6YQ=";
   };
   patches = [ ];
   buildInputs = old.buildInputs ++ [ libpwquality ];
