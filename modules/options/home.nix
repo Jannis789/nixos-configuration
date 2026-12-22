@@ -2,6 +2,7 @@
 # Eingang fuer hosts/<host>/home.nix.
 {
   imports = [
+    ./epiphany.nix
     ./vscode-insiders.nix
   ];
 }

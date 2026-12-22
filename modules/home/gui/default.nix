@@ -3,6 +3,7 @@
   imports = [
     ./gnome
     ./theme.nix
+    ./epiphany.nix
     ./font.nix
     ./ghostty.nix
     ./vscode-insiders.nix

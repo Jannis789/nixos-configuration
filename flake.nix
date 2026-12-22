@@ -23,8 +23,6 @@
       flake = false;
     };
 
-    llm-agents.url = "github:numtide/llm-agents.nix";
-
     # solid-skills: Agent-Skill (SOLID/TDD/Clean Code) für goose —
     # landet als Skill in ~/.agents/skills/solid (modules/solid-skills.nix)
     solid-skills = {
@@ -119,7 +117,7 @@
                 extraSpecialArgs = {
                   inherit secrets;
                   betterfox = inputs.betterfox;
-                  goosePkg = inputs.llm-agents.packages.${system}.goose-cli;
+                  goosePkg = nixpkgs.legacyPackages.${system}.goose-cli;
                   heronPkg = inputs.heron.packages.${system}.default;
                   solidSkills = inputs.solid-skills;
                 };
@@ -144,7 +142,6 @@
         hostOverlays = [
           overlays.sunshine-virtual
           overlays.xdg-desktop-portal-gnome-virtual
-          overlays.epiphany-webext
           overlays.cockpit-nerdfont
           overlays.grd-vnc
         ];

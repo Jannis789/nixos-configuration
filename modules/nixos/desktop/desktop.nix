@@ -16,11 +16,9 @@
     vim
     ethtool
     gjs
-    epiphany
+    local.epiphany-webext
     local.helium
     fragments
-    # kdbx-keychain (Phase 5): Desktop-Client für die KDBX auf Dropbox
-    # (lokal synchronisiert via rclone, siehe ~/Cloud/kdbx-keychain)
     gnome-secrets
     rustdesk
     gnomeExtensions.blur-my-shell

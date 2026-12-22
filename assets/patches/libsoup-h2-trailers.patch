@@ -1,0 +1,33 @@
+--- libsoup-3.8.0/libsoup/http2/soup-client-message-io-http2.c	2026-10-01 01:12:22.000000000 +0200
++++ libsoup-3.8.0-patched/libsoup/http2/soup-client-message-io-http2.c	2026-12-19 19:58:26.581691542 +0100
+@@ -883,13 +883,26 @@
+                         g_assert_not_reached ();
+                 }
+ 
+-                soup_message_got_headers (data->msg);
++                /* A HEADERS frame with category NGHTTP2_HCAT_HEADERS is a trailers
++                 * frame: do not emit got-headers again for it. */
++                if (frame->headers.cat != NGHTTP2_HCAT_HEADERS)
++                        soup_message_got_headers (data->msg);
+ 
+                 if (soup_message_get_status (data->msg) == SOUP_STATUS_NO_CONTENT || frame->hd.flags & NGHTTP2_FLAG_END_STREAM) {
+                         h2_debug (io, data, "Stream done");
+-                        advance_state_from (data, STATE_READ_HEADERS, STATE_READ_DATA_START);
+-                        sniff_for_empty_response (data->msg);
+-                        advance_state_from (data, STATE_READ_DATA_START, STATE_READ_DATA);
++                        if (data->body_istream) {
++                                /* The stream ended with a trailers HEADERS frame carrying
++                                 * END_STREAM after a DATA frame. Complete the body stream so
++                                 * that the message body reaches EOF; otherwise the client
++                                 * input stream never finishes. */
++                                soup_body_input_stream_http2_complete (SOUP_BODY_INPUT_STREAM_HTTP2 (data->body_istream));
++                                if (data->state == STATE_READ_DATA_START)
++                                        io_try_sniff_content (data, FALSE, data->item->cancellable);
++                        } else {
++                                advance_state_from (data, STATE_READ_HEADERS, STATE_READ_DATA_START);
++                                sniff_for_empty_response (data->msg);
++                                advance_state_from (data, STATE_READ_DATA_START, STATE_READ_DATA);
++                        }
+                         if (data->item->async)
+                                 soup_http2_message_data_check_status_in_idle (data);
+                 }

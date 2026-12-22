@@ -1,4 +1,4 @@
-# Desktop-Adapter: GNOME-51, Epiphany-WebExtension, Cockpit-Nerd-Font, OCR-Deutsch.
+# Desktop-Adapter: GNOME-51, Cockpit-Nerd-Font, OCR-Deutsch.
 { }:
 let
   gnome-51 = final: prev: {
@@ -21,21 +21,6 @@ let
             '';
           });
     };
-  };
-
-  # terminal-browser (zenbu-labs) — gepacktes Upstream-Tarball als Derivat
-  # (Original zenbu-labs/terminal-browser hat keinen Flake; kein Fork,
-  # nur Packaging). Quelle: packages/terminal-browser.nix, v0.15.3.
-  epiphany-webext = final: prev: {
-    epiphany = prev.epiphany.overrideAttrs (old: {
-      version = "51.beta";
-      patches = [ ];
-      buildInputs = old.buildInputs ++ [ final.libpwquality ];
-      src = prev.fetchurl {
-        url = "mirror://gnome/sources/epiphany/51/epiphany-51.beta.tar.xz";
-        hash = "sha256-JP1jMfoWjKrcNr9JFKmuXN/8nQC3ackbufza6xEZ+0M=";
-      };
-    });
   };
 
   cockpit-nerdfont = final: prev: {
@@ -78,7 +63,6 @@ in
 {
   inherit
     gnome-51
-    epiphany-webext
     cockpit-nerdfont
     ocr-deu
     ;
