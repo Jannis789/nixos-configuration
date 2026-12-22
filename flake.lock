@@ -317,11 +317,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797897651,
-        "narHash": "sha256-DDV7ufCQAa+LaAQCnpipW0qIwfcC1GhH0xWFCIPghbs=",
+        "lastModified": 1797898233,
+        "narHash": "sha256-sr+LkvRZ0QbCHYgPSKtXbsddRtWRrxdtIVT6qVtCwmY=",
         "owner": "Jannis789",
         "repo": "heron",
-        "rev": "ef274a2c9b04f64354a6b59be7e48ada2dee799e",
+        "rev": "db49af9f6bb01a82bedd64aab68a3de103c6e9df",
         "type": "github"
       },
       "original": {
