@@ -49,6 +49,25 @@ let
     hash = "sha256-GUz01ZgvmO9VaZEVd/FFdorrKz0Way5+bk0iLOI1mns=";
   };
 
+  # --- Login-Shell für die Tabs: NixOS-Guards entfernen ------------------
+  # tmux setzt die Pane-Umgebung aus der Server-Umgebung (GNOME-Session,
+  # dort steht __NIXOS_SET_ENVIRONMENT_DONE=1) plus der Client-Umgebung
+  # (dieser Service — nur die Runtime-PATH des Wrappers). Die Login-Shell
+  # erbt den Guard also vom tmux-Server, /etc/profile lässt set-environment
+  # aus ("if [ -z \"$__NIXOS_SET_ENVIRONMENT_DONE\" ]") und PATH bleibt die
+  # Service-PATH: kein awk, kein atuin/fastfetch/heron (2026-12-06).
+  # Der Wrapper entfernt die Guards unmittelbar vor dem exec der Login-
+  # Shell — danach baut /etc/profile PATH wieder vollständig auf. Das ist
+  # auch der Grund, warum hier kein env -u im Service reicht: tmux fügt die
+  # Variablen erst beim Pane-Start wieder hinzu.
+  loginShell = pkgs.writeShellScript "webterm-login-shell" ''
+    exec ${pkgs.coreutils}/bin/env \
+      -u __NIXOS_SET_ENVIRONMENT_DONE \
+      -u __HM_SESS_VARS_SOURCED \
+      -u __ETC_PROFILE_DONE \
+      ${cfg.shell} "$@"
+  '';
+
   # --- App: server.mjs + index.html + fertige node_modules ---
   # node_modules liegt neben server.mjs (ESM ignoriert NODE_PATH); die
   # node_modules liegt neben server.mjs (ESM-Auflösung); nur ws (pure JS)
@@ -86,7 +105,7 @@ let
         --add-flags "$share/server.mjs" \
         --set WEBTERM_PORT ${toString cfg.port} \
         --set WEBTERM_HOST 127.0.0.1 \
-        --set WEBTERM_SHELL ${cfg.shell} \
+        --set WEBTERM_SHELL ${loginShell} \
         --set WEBTERM_TMUX_PREFIX ${cfg.tmuxPrefix} \
         --set GHOSTTY_ALLOWED_HOSTS ${lib.concatStringsSep "," cfg.allowedHosts} \
         --prefix PATH : "${lib.makeBinPath [ pkgs.tmux ]}" \

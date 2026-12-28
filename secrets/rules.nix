@@ -12,9 +12,6 @@ in
   "secrets/api-keys-env.age".publicKeys = [ lannitz ];
   # kdbx-keychain: Dropbox App-Key/-Secret + Passwort der Test-kdbx (export-Zeilen)
   "secrets/dropbox-keychain-env.age".publicKeys = [ lannitz ];
-  # rclone-Config für kdbx-keychain (Dropbox client_id/secret + OAuth-Refresh-Token);
-  # ersetzt die ehemals manuell gepflegte ~/.config/rclone/rclone.conf
-  "secrets/rclone-kdbx-conf.age".publicKeys = [ lannitz ];
   # KeePass-Keyfile zum echten Tresor (rotiert nie → statisch in agenix)
   "secrets/kdbx-export-key.key.age".publicKeys = [ lannitz ];
   # AMO API-Keys fürs web-ext sign der Firefox-Extension (unlisted self-distribution)

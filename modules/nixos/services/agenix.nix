@@ -37,20 +37,9 @@ in
       group = "users";
       mode = "600";
     };
-    # kdbx-keychain (Browser-Extension + rclone): Dropbox-Zugang + Test-DB-Passwort.
-    # Konsum: Build-Injection der Extension (App-Key) + rclone-Service (Phase 2).
+    # kdbx-keychain (Browser-Extension): Dropbox-Zugang + Test-DB-Passwort.
     dropbox-keychain-env = {
       file = ../../../secrets/dropbox-keychain-env.age;
-      owner = "jannis";
-      group = "users";
-      mode = "600";
-    };
-    # rclone-Config (kdbx-keychain): Dropbox client_id/secret + OAuth-Token.
-    # Der bisync-Service nutzt den agenix-Pfad direkt; ein Symlink unter
-    # ~/.config/rclone/ (home.nix, tmpfiles) macht die Config für manuelle
-    # rclone-Aufrufe verfügbar. Kein Secret mehr als Klartext in $HOME.
-    rclone-kdbx-conf = {
-      file = ../../../secrets/rclone-kdbx-conf.age;
       owner = "jannis";
       group = "users";
       mode = "600";

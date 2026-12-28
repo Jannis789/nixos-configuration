@@ -8,7 +8,7 @@
   dconf.settings = {
     "org/gnome/shell" = {
       favorite-apps = [
-        "helium.desktop"
+        "org.gnome.Epiphany.desktop"
         "com.mitchellh.ghostty.desktop"
         "code-insiders.desktop"
         "org.gnome.Nautilus.desktop"

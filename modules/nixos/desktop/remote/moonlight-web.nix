@@ -12,6 +12,14 @@
 # weiterhin der Host ist (inkl. Vaapi-Encode und sunshine-display-mode für
 # die Auflösung).
 #
+# „Aufwecken" im Web-UI (POST /api/host/wake) kann für diesen Host nicht
+# funktionieren: WoL bräuchte die MAC des Hosts, aber (a) läuft der Client
+# auf demselben Rechner wie Sunshine — ist der aus, ist auch die Seite weg,
+# und (b) meldet Sunshines serverinfo nur 00:00:00:00:00:00, moonlight-web
+# cached also keine MAC und antwortet auf den Wake-Request mit 404 „host
+# not found". Der Fehler ist kosmetisch; offline wird der Host nur, wenn
+# Sunshine hängt (dagegen: Start-Quittung in sunshine.nix).
+#
 # Wichtig für das Subpath-Setup:
 #   * --path-prefix /stream  → ALLE Routen (Assets, /api, WebSocket) liegen
 #     unter /stream; das Frontend lädt seine Assets relativ.
